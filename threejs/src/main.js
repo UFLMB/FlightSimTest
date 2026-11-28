@@ -102,12 +102,12 @@ function updateTelemetry(){
  const speed=state.velocity.clone().sub(wind).length()*1.94384,forward=new THREE.Vector3(0,0,-1).applyQuaternion(state.attitude),heading=(Math.atan2(-forward.x,-forward.z)*180/Math.PI+360)%360,euler=new THREE.Euler().setFromQuaternion(state.attitude,'YXZ');
  el('airspeed').textContent=Math.round(speed);el('altitude').textContent=Math.max(0,Math.round(state.position.y*3.28084));el('vertical-speed').textContent=Math.round(state.velocity.y*196.85);el('rpm').textContent=Math.round(state.rpm);el('fuel').textContent=engine.fuelGallons.toFixed(1);el('bus-voltage').textContent=engine.busVoltage.toFixed(1);el('oil-pressure').textContent=Math.round(engine.oilPressure);el('oil-temperature').textContent=Math.round(engine.oilTemperature);el('engine-status').textContent=engine.running?'RUNNING':engine.starter?'STARTING':'STOPPED';el('master-status').textContent=engine.masterOn?'BAT ON':'BAT OFF';el('magneto-status').textContent=engine.magnetosOn?'MAGS ON':'MAGS OFF';el('heading').textContent=String(Math.round(heading)).padStart(3,'0');
  const gauges=aircraft.userData.gauges;
- gauges.ASI?.userData.setValue(speed/160*2-1);
- gauges.AI?.userData.setValue(THREE.MathUtils.clamp(euler.z/1.2,-1,1));
- gauges.ALT?.userData.setValue(THREE.MathUtils.clamp(state.position.y*3.28084/10000*2-1,-1,1));
- gauges.TC?.userData.setValue(THREE.MathUtils.clamp(state.angularVelocity.y/1.2,-1,1));
- gauges.DG?.userData.setValue((heading/180)-1);
- gauges.VSI?.userData.setValue(THREE.MathUtils.clamp(state.velocity.y*196.85/2000,-1,1));
+ gauges.ASI?.userData.setValue(speed);
+ gauges.AI?.userData.setValue(THREE.MathUtils.radToDeg(euler.z));
+ gauges.ALT?.userData.setValue(state.position.y*3.28084);
+ gauges.TC?.userData.setValue(THREE.MathUtils.radToDeg(state.angularVelocity.y));
+ gauges.DG?.userData.setValue(heading);
+ gauges.VSI?.userData.setValue(state.velocity.y*196.85);
  for(const yoke of aircraft.userData.yokes||[]){yoke.rotation.x=-state.controls.pitch*.22;yoke.rotation.z=state.controls.roll*.22}
  el('throttle-readout').textContent=Math.round(state.throttle*100)+'%';el('flaps-readout').textContent=state.flaps+'°';el('gear-readout').textContent='FIXED';el('wind-readout').textContent='045 / 04 KT';el('sim-state').textContent=paused?'PAUSED':state.position.y>1.3?'AIRBORNE':'PARKED';el('camera-label').textContent=externalView?'EXTERNAL VIEW':'COCKPIT VIEW';
 }
