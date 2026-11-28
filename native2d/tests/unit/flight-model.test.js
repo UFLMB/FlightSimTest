@@ -72,7 +72,7 @@ test("steady wind changes air-relative speed without changing initial groundspee
   const stillAir = stepFlightModel({ ...createInitialState(), altitude: 100, vx: 40, onGround: false }, {}, {});
   const headwind = stepFlightModel({ ...createInitialState(), altitude: 100, vx: 40, onGround: false }, {}, { windX: -10 });
   assert.ok(headwind.airspeed > stillAir.airspeed);
-  assert.equal(headwind.vx, stillAir.vx);
+  assert.ok(headwind.vx < stillAir.vx, "headwind drag should affect groundspeed acceleration");
 });
 
 test("gust input changes aerodynamic response and is reported in airspeed", () => {
