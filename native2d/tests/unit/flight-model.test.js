@@ -20,9 +20,7 @@ test("throttle produces forward acceleration", () => {
 test("state and aerodynamic telemetry remain finite during a full-power run", () => {
   let state = createInitialState();
   for (let i = 0; i < 1200; i++) state = stepFlightModel(state, { throttle: 1, elevator: 0.15 }, {}, FIXED_DT);
-  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm",
-    "angleOfAttack", "airspeed", "stallSeverity", "liftCoefficient", "lift",
-    "drag", "thrust", "loadFactor"]) assert.ok(Number.isFinite(state[key]), key);
+  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm", "angleOfAttack", "airspeed", "stallSeverity", "liftCoefficient", "lift", "drag", "thrust", "loadFactor", "gearCompression"]) assert.ok(Number.isFinite(state[key]), key);
 });
 
 test("fixed-step clock advances in deterministic increments", () => {
@@ -34,9 +32,10 @@ test("fixed-step clock advances in deterministic increments", () => {
 });
 
 test("controls are clamped to their physical input ranges", () => {
-  const state = stepFlightModel(createInitialState(), { throttle: 4, elevator: -4 }, {}, FIXED_DT);
+  const state = stepFlightModel(createInitialState(), { throttle: 4, elevator: -4, brakes: 3 }, {}, FIXED_DT);
   assert.equal(state.throttle, 1);
   assert.equal(state.elevator, -1);
+  assert.equal(state.brakes, 1);
 });
 
 test("input state is immutable", () => {
@@ -53,9 +52,7 @@ test("invalid time steps are rejected", () => {
 
 test("takeoff configuration produces a climb after the takeoff roll", () => {
   let state = createInitialState();
-  for (let i = 0; i < 120 * 60; i++) {
-    state = stepFlightModel(state, { throttle: 1, elevator: 0.5 }, {}, FIXED_DT);
-  }
+  for (let i = 0; i < 120 * 60; i++) state = stepFlightModel(state, { throttle: 1, elevator: 0.5 }, {}, FIXED_DT);
   assert.equal(state.onGround, false);
   assert.ok(state.altitude > 10, `expected a positive climb, got ${state.altitude} m`);
 });
@@ -64,8 +61,8 @@ test("high positive angle of attack triggers stall warning and post-stall lift r
   const highAoA = { ...createInitialState(), altitude: 500, vx: 30, pitch: 0.5, onGround: false };
   const state = stepFlightModel(highAoA, { throttle: 0.3, elevator: 0 }, {}, FIXED_DT);
   assert.equal(state.stallWarning, true);
-  assert.ok(state.stallSeverity > 0, "stall severity should begin increasing");
-  assert.ok(state.liftCoefficient < 1.5, "post-stall lift should be below the capped pre-stall value");
+  assert.ok(state.stallSeverity > 0);
+  assert.ok(state.liftCoefficient < 1.5);
 });
 
 test("stall severity decays when angle of attack returns below the warning threshold", () => {
@@ -75,17 +72,41 @@ test("stall severity decays when angle of attack returns below the warning thres
   assert.equal(state.stallWarning, false);
 });
 
-test("steady wind changes air-relative speed without changing initial groundspeed", () => {
+test("steady wind changes air-relative speed and headwind drag", () => {
   const stillAir = stepFlightModel({ ...createInitialState(), altitude: 100, vx: 40, onGround: false }, {}, {});
   const headwind = stepFlightModel({ ...createInitialState(), altitude: 100, vx: 40, onGround: false }, {}, { windX: -10 });
   assert.ok(headwind.airspeed > stillAir.airspeed);
-  assert.ok(headwind.vx < stillAir.vx, "headwind drag should affect groundspeed acceleration");
+  assert.ok(headwind.vx < stillAir.vx);
 });
 
-test("gust input changes aerodynamic response and is reported in airspeed", () => {
+test("gust input changes aerodynamic response", () => {
   const base = { ...createInitialState(), altitude: 100, vx: 30, onGround: false };
   const calm = stepFlightModel(base, {}, {});
   const gust = stepFlightModel(base, {}, { gustX: -8, gustY: 2 });
   assert.ok(gust.airspeed > calm.airspeed);
   assert.notEqual(gust.lift, calm.lift);
+});
+
+test("touchdown is detected and reports sink rate and impact load", () => {
+  const descending = { ...createInitialState(), altitude: 0.02, vx: 24, vy: -2.5, onGround: false, gearDown: true };
+  const state = stepFlightModel(descending, { throttle: 0, elevator: 0 }, {}, FIXED_DT);
+  assert.equal(state.onGround, true);
+  assert.equal(state.touchdown, true);
+  assert.equal(state.gearContact, true);
+  assert.ok(state.touchdownImpactG > 1);
+  assert.ok(state.maxTouchdownSinkRate > 0);
+});
+
+test("brakes reduce runway rollout speed more than an unbraked rollout", () => {
+  const rollout = { ...createInitialState(), vx: 30, onGround: true, altitude: 0 };
+  const free = stepFlightModel(rollout, { throttle: 0, brakes: 0 }, {}, FIXED_DT);
+  const braked = stepFlightModel(rollout, { throttle: 0, brakes: 1 }, {}, FIXED_DT);
+  assert.ok(braked.vx < free.vx);
+});
+
+test("gear-up ground contact reports a belly strike", () => {
+  const descending = { ...createInitialState(), altitude: 0.01, vx: 20, vy: -1, onGround: false };
+  const state = stepFlightModel(descending, { gearDown: false }, {}, FIXED_DT);
+  assert.equal(state.bellyStrike, true);
+  assert.equal(state.gearContact, false);
 });
