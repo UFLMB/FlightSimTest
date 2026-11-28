@@ -30,3 +30,30 @@ test("fixed-step clock advances in deterministic increments", () => {
   assert.equal(steps, 4);
   assert.equal(result.steps, 4);
 });
+
+test("controls are clamped to their physical input ranges", () => {
+  const state = stepFlightModel(createInitialState(), { throttle: 4, elevator: -4 }, {}, FIXED_DT);
+  assert.equal(state.throttle, 1);
+  assert.equal(state.elevator, -1);
+});
+
+test("input state is immutable", () => {
+  const initial = createInitialState();
+  const before = structuredClone(initial);
+  stepFlightModel(initial, { throttle: 0.5, elevator: 0.2 }, {}, FIXED_DT);
+  assert.deepEqual(initial, before);
+});
+
+test("invalid time steps are rejected", () => {
+  assert.throws(() => stepFlightModel(createInitialState(), {}, {}, 0), RangeError);
+  assert.throws(() => stepFlightModel(createInitialState(), {}, {}, Number.NaN), RangeError);
+});
+
+test("takeoff configuration produces a climb after the takeoff roll", () => {
+  let state = createInitialState();
+  for (let i = 0; i < 120 * 60; i++) {
+    state = stepFlightModel(state, { throttle: 1, elevator: 0.5 }, {}, FIXED_DT);
+  }
+  assert.equal(state.onGround, false);
+  assert.ok(state.altitude > 10, `expected a positive climb, got ${state.altitude} m`);
+});
