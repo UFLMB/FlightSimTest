@@ -58,7 +58,7 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   let fy = thrustY + liftY + dragY - mass * gravity;
 
   // Pitch moment: elevator authority plus aerodynamic pitch-rate damping.
-  const pitchMoment = qbar * wingArea * meanChord * (0.055 * elevator - 0.42 * s.pitchRate);
+  const pitchMoment = qbar * wingArea * meanChord * (0.18 * elevator - 0.72 * alpha - 0.55 * s.pitchRate);
   const pitchAcceleration = pitchMoment / 1350;
 
   if (s.onGround && s.altitude <= 0.02) {
