@@ -25,6 +25,6 @@ npm run build
 
 ## Important limitations
 
-This is a visual and systems integration foundation, not yet a complete or validated flight simulator. Aerodynamic coefficients, propeller performance, control derivatives, ground handling, cockpit instruments, weather, terrain and aircraft systems require further implementation and calibration against authoritative C172S references. The current aircraft mesh is original procedural geometry, not an externally sourced asset. The cockpit camera is a first-pass view, not yet a complete instrument panel.
+This is a visual and systems integration foundation, not yet a complete or validated flight simulator. Aerodynamic coefficients, propeller performance, control derivatives, ground handling, working cockpit instrumentation, weather, terrain and aircraft systems require further implementation and calibration against authoritative C172S references. The current aircraft mesh is original procedural geometry, not an externally sourced asset. The cockpit view now includes a first-pass six-pack instrument cluster, yokes, seats, pedals and visible cabin glazing; instrument behaviour and the remaining aircraft systems are still incomplete.
 
 All aircraft control inputs are pilot commanded. The environment may apply wind and atmospheric conditions, but there is no autonomous pilot, auto-takeoff or auto-landing.
