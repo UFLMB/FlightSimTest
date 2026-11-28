@@ -1,4 +1,5 @@
 import { createInitialState, stepFlightModel, createSimulationClock, KNOTS_PER_MPS, FEET_PER_METRE } from "./simulation2d/flight-model.js";
+import { classifyFlightPhase, FLIGHT_PHASES } from "./simulation2d/flight-phase.js";
 import { createRenderer } from "./render2d/renderer.js";
 import "./style.css";
 
@@ -7,6 +8,7 @@ const clock = createSimulationClock();
 let state = createInitialState();
 let previousState = state;
 let paused = false;
+let flightPhase = FLIGHT_PHASES.GROUND;
 let lastTime = performance.now();
 const controls = { throttle: 0, elevator: 0, flaps: 0, brakes: 0, gearDown: true };
 const environment = { windX: 0, windY: 0 };
@@ -39,6 +41,7 @@ function reset() {
   previousState = state;
   setThrottle(0);
   setElevator(0);
+  flightPhase = FLIGHT_PHASES.GROUND;
   clock.reset();
 }
 
@@ -82,6 +85,8 @@ function updateInstruments() {
   byId("pitch").textContent = (state.pitch * 180 / Math.PI).toFixed(1);
   byId("rpm").textContent = String(Math.round(state.rpm));
   byId("gear-status").textContent = state.gearDown ? "DOWN" : "UP";
+  flightPhase = classifyFlightPhase(state, flightPhase);
+  byId("flight-phase").textContent = flightPhase.replaceAll("-", " ").toUpperCase();
   byId("gear-contact").textContent = state.bellyStrike ? "BELLY STRIKE" : state.gearContact ? "CONTACT" : "CLEAR";
   byId("gear-status").style.color = state.bellyStrike ? "#ff8e83" : "#e5f5fb";
 }
