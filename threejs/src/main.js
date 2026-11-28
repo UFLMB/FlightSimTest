@@ -4,7 +4,7 @@ import { createFlightState, stepFlight } from './flight-model.js';
 import './style.css';
 
 const viewport=document.querySelector('#viewport'),error=document.querySelector('#error'),loading=document.querySelector('#loading');
-let renderer,scene,camera,aircraft,state,externalView=true,paused=false,last=0,accumulator=0;
+let renderer,scene,camera,aircraft,state,externalView=false,paused=false,last=0,accumulator=0;
 const FIXED_DT=1/120,keys=new Set(),wind=new THREE.Vector3(1.2,0,0);
 const el=id=>document.getElementById(id);
 function fail(err){console.error(err);error.hidden=false;error.textContent='SIMULATOR INITIALISATION FAILED\n'+(err?.stack||err);loading.classList.add('hidden')}
@@ -61,7 +61,7 @@ function updateCamera(){
  if(!aircraft||!camera)return;
  aircraft.position.copy(state.position);aircraft.quaternion.copy(state.attitude);
  if(externalView){const offset=new THREE.Vector3(0,5.1,13.8).applyQuaternion(aircraft.quaternion);camera.position.copy(aircraft.position).add(offset);const look=new THREE.Vector3(0,.35,-3).applyQuaternion(aircraft.quaternion).add(aircraft.position);camera.lookAt(look)}
- else{const eye=new THREE.Vector3(0,.48,-.05).applyQuaternion(aircraft.quaternion).add(aircraft.position);camera.position.copy(eye);const forward=new THREE.Vector3(0,0,-1).applyQuaternion(aircraft.quaternion);camera.lookAt(eye.add(forward.multiplyScalar(30)))}
+ else{const eye=new THREE.Vector3(0,.52,.22).applyQuaternion(aircraft.quaternion).add(aircraft.position);camera.position.copy(eye);const forward=new THREE.Vector3(0,0,-1).applyQuaternion(aircraft.quaternion);camera.lookAt(eye.add(forward.multiplyScalar(30)))}
 }
 function updateTelemetry(){
  const speed=state.velocity.clone().sub(wind).length()*1.94384,heading=(Math.atan2(-new THREE.Vector3(0,0,-1).applyQuaternion(state.attitude).x,-new THREE.Vector3(0,0,-1).applyQuaternion(state.attitude).z)*180/Math.PI+360)%360;
