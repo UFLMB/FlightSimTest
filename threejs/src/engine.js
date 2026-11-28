@@ -13,16 +13,14 @@ export function stepEngine(s,dt,controls={}){
  const throttle=clamp(controls.throttle??0,0,1);
  s.starter=!!controls.starter;
  const electricalAvailable=s.masterOn&&s.batteryCharge>0.015;
- if(s.starter&&electricalAvailable&&!s.running&&s.magnetosOn&&s.fuelGallons>0){
-  s.starterSeconds+=dt;
-  s.rpm=210;
-  if(s.starterSeconds>=1.15){s.running=true;s.rpm=650;s.starterSeconds=0}
- }else if(!s.starter){s.starterSeconds=0}
+ const starterEngaged=s.starter&&electricalAvailable&&!s.running&&s.magnetosOn&&s.fuelGallons>0;
+ if(starterEngaged){s.starterSeconds+=dt;s.rpm=210;if(s.starterSeconds>=1.15){s.running=true;s.rpm=650;s.starterSeconds=0}}
+ else if(!s.running){s.starterSeconds=0}
  if(s.running&&(!s.magnetosOn||s.fuelGallons<=0)){s.running=false}
  const target=s.running?650+throttle*2050:0;
- s.rpm+=(target-s.rpm)*(1-Math.exp(-dt/(s.running?.8:.22)));
+ s.rpm+=(target-s.rpm)*(1-Math.exp(-dt/(s.running ? .8 : .22)));
  if(s.rpm<8)s.rpm=0;
- const fuelFlow=s.running?.65+throttle*9.7:0;
+ const fuelFlow=s.running ? .65+throttle*9.7 : 0;
  s.fuelFlow=fuelFlow;
  s.fuelGallons=Math.max(0,s.fuelGallons-fuelFlow*dt/3600);
  const oilTarget=s.running?Math.min(90,22+s.rpm*.025):0;
