@@ -282,3 +282,17 @@ test("world vegetation returns a usable collision set and spatial collision look
   assert.equal(world.collisionAt(0, 300, 0), null, "clear runway corridor must remain unobstructed");
   assert.equal(world.collisionAt(0, 300, 0)?.type, undefined);
 });
+
+
+test("swept collision detects a narrow obstacle crossed between physics endpoints", () => {
+  const model = new FlightModel();
+  model.position.set(0, 100, 0);
+  model.velocity.set(300, 0, 0);
+  model.onGround = false;
+  model.step(1 / 30, terrainHeightAt, new Vector3(), (x) =>
+    x >= 4 && x <= 6 ? { type: "thin obstacle" } : null
+  );
+  assert.equal(model.broken, true, "the aircraft must not tunnel through a narrow collision region");
+  assert.equal(model.collisionReason, "thin obstacle");
+  assert.ok(model.position.x >= 4 && model.position.x <= 6);
+});
