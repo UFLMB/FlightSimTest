@@ -7,9 +7,11 @@ export function createInitialState() {
   return {
     x: 0, altitude: 0, vx: 0, vy: 0,
     pitch: 0, pitchRate: 0,
-    throttle: 0, elevator: 0, flaps: 0,
+    throttle: 0, elevator: 0, flaps: 0, brakes: 0,
+    gearDown: true, gearCompression: 0, gearContact: true,
+    bellyStrike: false, touchdown: false, touchdownImpactG: 0,
+    maxTouchdownSinkRate: 0,
     rpm: 700, onGround: true, simulationTime: 0,
-    // Derived aerodynamic telemetry; never used as visual-only substitutes.
     angleOfAttack: 0, airspeed: 0, stallSeverity: 0,
     stallWarning: false, liftCoefficient: 0, lift: 0,
     drag: 0, thrust: 0, loadFactor: 0
@@ -20,13 +22,12 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export function stepFlightModel(previous, controls = {}, environment = {}, dt = FIXED_DT) {
   if (!(dt > 0) || !Number.isFinite(dt)) throw new RangeError("dt must be a positive finite number");
-
-  const s = { ...previous };
+  const s = { ...previous, touchdown: false, bellyStrike: previous.bellyStrike ?? false };
   const throttle = clamp(controls.throttle ?? s.throttle, 0, 1);
   const elevator = clamp(controls.elevator ?? s.elevator, -1, 1);
   const flaps = clamp(controls.flaps ?? s.flaps, 0, 1);
-  // Gust components are additive to the steady wind and can be supplied by a
-  // deterministic environment model or a test scenario.
+  const brakes = clamp(controls.brakes ?? s.brakes ?? 0, 0, 1);
+  const gearDown = controls.gearDown ?? s.gearDown ?? true;
   const windX = (environment.windX ?? 0) + (environment.gustX ?? 0);
   const windY = (environment.windY ?? 0) + (environment.gustY ?? 0);
   const density = environment.airDensity ?? 1.225;
@@ -42,78 +43,86 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   const alpha = clamp(s.pitch - flightPath, -0.55, 0.65);
   const qbar = 0.5 * density * airspeed * airspeed;
 
-  // Approximate C172-class lift curve. Beyond the critical AoA, lift falls
-  // progressively instead of being held at an artificial minimum.
   const stallAngle = 0.28;
   const linearCL = 5.2 * alpha + 0.75 * flaps;
   const preStallCL = clamp(linearCL, -1.5, 1.5);
-  const postStallFactor = alpha > stallAngle
-    ? Math.max(0.25, 1 - 2.8 * (alpha - stallAngle))
-    : 1;
+  const postStallFactor = alpha > stallAngle ? Math.max(0.25, 1 - 2.8 * (alpha - stallAngle)) : 1;
   const cl = preStallCL * postStallFactor;
   const cd = 0.032 + (cl * cl) / (Math.PI * 0.78 * 5.8) + 0.035 * flaps;
   const lift = qbar * wingArea * cl;
   const drag = qbar * wingArea * cd;
+  const stallTarget = clamp((alpha - 0.22) / 0.2, 0, 1);
+  s.stallSeverity += (stallTarget - (s.stallSeverity ?? 0)) * (1 - Math.exp(-dt / 0.35));
 
-  // Stall severity has a short aerodynamic response lag to avoid an abrupt
-  // binary transition and to make recovery observable in deterministic tests.
-  const stallTarget = clamp((alpha - 0.22) / (0.42 - 0.22), 0, 1);
-  const stallBlend = 1 - Math.exp(-dt / 0.35);
-  s.stallSeverity += (stallTarget - (s.stallSeverity ?? 0)) * stallBlend;
-
-  // C172-class propeller approximation; thrust falls with forward airspeed.
   const thrust = throttle * 2350 * clamp(1 - airspeed / 105, 0.25, 1);
   const thrustX = thrust * Math.cos(s.pitch);
   const thrustY = thrust * Math.sin(s.pitch);
-  const gamma = flightPath;
-  const liftX = -Math.sin(gamma) * lift;
-  const liftY = Math.cos(gamma) * lift;
+  const liftX = -Math.sin(flightPath) * lift;
+  const liftY = Math.cos(flightPath) * lift;
   const dragX = airspeed > 0.1 ? -(airVx / airspeed) * drag : 0;
   const dragY = airspeed > 0.1 ? -(airVy / airspeed) * drag : 0;
-
   let fx = thrustX + liftX + dragX;
   let fy = thrustY + liftY + dragY - mass * gravity;
 
-  // Elevator authority, static pitch stability, pitch-rate damping and a
-  // modest nose-down tendency once a positive-AoA stall develops.
-  const stallNoseDown = s.stallSeverity * 0.24;
   const pitchMoment = qbar * wingArea * meanChord *
-    (0.18 * elevator - 0.72 * alpha - 0.55 * s.pitchRate - stallNoseDown);
-  const pitchAcceleration = pitchMoment / 1350;
+    (0.18 * elevator - 0.72 * alpha - 0.55 * s.pitchRate - s.stallSeverity * 0.24);
+  s.pitchRate += (pitchMoment / 1350) * dt;
+  s.pitch += s.pitchRate * dt;
 
-  if (s.onGround && s.altitude <= 0.02) {
-    fy = Math.max(fy, 0);
-    fx -= Math.sign(s.vx) * Math.min(Math.abs(s.vx) * 85, 180);
-    if (s.vx < 0.05 && fx < 0) fx = 0;
-  }
-
+  const wasGrounded = s.onGround;
+  const previousVy = s.vy;
+  const previousAltitude = s.altitude;
   s.vx += (fx / mass) * dt;
   s.vy += (fy / mass) * dt;
-  s.pitchRate += pitchAcceleration * dt;
-  s.pitch += s.pitchRate * dt;
   s.x += s.vx * dt;
   s.altitude += s.vy * dt;
 
+  // Simplified tricycle-gear contact: damped strut compression absorbs a
+  // portion of touchdown energy; the model reports sink rate and impact load.
+  // This is a controllable prototype approximation, not a certified gear model.
   if (s.altitude <= 0) {
-    s.altitude = 0;
-    if (s.vy < 0) s.vy = 0;
-    if (s.onGround) {
-      s.vy = 0;
-      s.pitchRate *= Math.exp(-0.2 * dt);
-      s.pitch *= Math.exp(-0.05 * dt);
+    const sinkRate = Math.max(0, -previousVy);
+    if (!wasGrounded && previousAltitude > 0) {
+      s.touchdown = true;
+      s.touchdownImpactG = 1 + sinkRate * 0.55;
+      s.maxTouchdownSinkRate = Math.max(s.maxTouchdownSinkRate ?? 0, sinkRate);
     }
+    s.altitude = 0;
+    s.vy = 0;
     s.onGround = true;
+    if (gearDown) {
+      s.gearContact = true;
+      const compressionTarget = clamp(sinkRate * 0.045, 0, 0.32);
+      s.gearCompression = compressionTarget +
+        (s.gearCompression ?? 0) * Math.exp(-dt * 9);
+      s.bellyStrike = false;
+      const rollingResistance = 0.025 + brakes * 0.42;
+      const brakeDelta = Math.min(Math.abs(s.vx), rollingResistance * gravity * dt);
+      s.vx -= Math.sign(s.vx) * brakeDelta;
+      s.pitchRate *= Math.exp(-dt * (2.2 + brakes * 2));
+      s.pitch *= Math.exp(-dt * 0.35);
+    } else {
+      s.gearContact = false;
+      s.gearCompression = 0;
+      s.bellyStrike = true;
+      const bellyDrag = Math.min(Math.abs(s.vx), 1.8 * dt);
+      s.vx -= Math.sign(s.vx) * bellyDrag;
+      s.pitchRate *= Math.exp(-dt * 0.7);
+    }
   } else {
     s.onGround = false;
+    s.gearContact = false;
+    s.gearCompression = Math.max(0, (s.gearCompression ?? 0) - dt * 1.8);
   }
 
   s.throttle = throttle;
   s.elevator = elevator;
   s.flaps = flaps;
+  s.brakes = brakes;
+  s.gearDown = gearDown;
   const targetRpm = 700 + throttle * 1900;
   s.rpm += (targetRpm - s.rpm) * (1 - Math.exp(-2.8 * dt));
   s.simulationTime += dt;
-
   s.angleOfAttack = alpha;
   s.airspeed = airspeed;
   s.stallWarning = airspeed > 12 && alpha > 0.22;
@@ -125,7 +134,8 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
 
   for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm",
     "angleOfAttack", "airspeed", "stallSeverity", "liftCoefficient", "lift",
-    "drag", "thrust", "loadFactor"]) {
+    "drag", "thrust", "loadFactor", "gearCompression", "touchdownImpactG",
+    "maxTouchdownSinkRate"]) {
     if (!Number.isFinite(s[key])) throw new Error(`Non-finite simulation state: ${key}`);
   }
   return s;
