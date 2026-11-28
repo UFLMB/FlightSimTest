@@ -3,7 +3,7 @@ name: Deploy Native FlightSimTest to GitHub Pages
 on:
   push:
     branches:
-      - native-rewrite-foundation
+      - main
     paths:
       - "native2d/**"
       - ".github/workflows/static.yml"
