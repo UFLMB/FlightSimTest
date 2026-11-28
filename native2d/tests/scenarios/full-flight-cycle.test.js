@@ -25,6 +25,9 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
   let cruiseSteps = 0;
   let approachReached = false;
   let flareReached = false;
+  const airborneTrace = [];
+  let maxClimbRate = -Infinity;
+  const phaseCounts = new Map();
 
   const maxDuration = 8 * 60;
   const maxSteps = Math.round(maxDuration / FIXED_DT);
@@ -58,11 +61,16 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
     }
 
     state = stepFlightModel(state, controls, {}, FIXED_DT);
-    if (!state.onGround) airborne = true;
+    if (!state.onGround) {
+      airborne = true;
+      maxClimbRate = Math.max(maxClimbRate, state.vy);
+      if (airborneTrace.length < 24) airborneTrace.push({ t: Number(state.simulationTime.toFixed(2)), h: Number(state.altitude.toFixed(2)), vy: Number(state.vy.toFixed(2)), pitch: Number(state.pitch.toFixed(3)), aoa: Number(state.angleOfAttack.toFixed(3)), stall: state.stallWarning, severity: Number(state.stallSeverity.toFixed(2)) });
+    }
     if (state.touchdown) touchdownCount += 1;
 
     phase = classifyFlightPhase(state, phase);
     observed.add(phase);
+    phaseCounts.set(phase, (phaseCounts.get(phase) ?? 0) + 1);
     if (phase === P.CRUISE) {
       cruiseReached = true;
       cruiseSteps += 1;
@@ -85,7 +93,7 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
 
   assert.equal(airborne, true, "aircraft must become airborne");
   assert.ok(observed.has(P.TAKEOFF_ROLL), "takeoff roll phase must be observed");
-  assert.ok(observed.has(P.CLIMB), "climb phase must be observed");
+  assert.ok(observed.has(P.CLIMB), `climb phase must be observed; maxVy=${maxClimbRate.toFixed(3)}; phases=${JSON.stringify(Object.fromEntries(phaseCounts))}; earlyAirborne=${JSON.stringify(airborneTrace)}`);
   assert.equal(cruiseReached, true, "aircraft must reach the cruise segment");
   assert.ok(observed.has(P.CRUISE), "cruise phase must be observed");
   assert.equal(descentStarted, true, "aircraft must begin descent");
