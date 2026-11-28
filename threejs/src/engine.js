@@ -18,7 +18,7 @@ export function stepEngine(s,dt,controls={}){
   s.rpm=210;
   if(s.starterSeconds>=1.15){s.running=true;s.rpm=650;s.starterSeconds=0}
  }else if(!s.starter){s.starterSeconds=0}
- if(s.running&&(!s.masterOn||!s.magnetosOn||s.fuelGallons<=0)){s.running=false}
+ if(s.running&&(!s.magnetosOn||s.fuelGallons<=0)){s.running=false}
  const target=s.running?650+throttle*2050:0;
  s.rpm+=(target-s.rpm)*(1-Math.exp(-dt/(s.running?.8:.22)));
  if(s.rpm<8)s.rpm=0;
