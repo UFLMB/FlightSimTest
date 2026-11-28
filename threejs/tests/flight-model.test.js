@@ -53,6 +53,13 @@ test('aircraft model exposes pilot-controlled surfaces and a fixed-gear C172 lay
   assert.equal(aircraft.userData.flaps.length,2);
   assert.ok(aircraft.userData.elevator);
   assert.ok(aircraft.userData.rudder);
+  assert.equal(aircraft.userData.yokes.length,2);
+  assert.deepEqual(Object.keys(aircraft.userData.gauges).sort(),['AI','ALT','ASI','DG','TC','VSI']);
+  for(const gauge of Object.values(aircraft.userData.gauges)){
+    assert.equal(typeof gauge.userData.setValue,'function');
+    gauge.userData.setValue(.5);
+    assert.ok(Number.isFinite(gauge.userData.needle.rotation.z));
+  }
   assert.ok(aircraft.getObjectByProperty('type','Mesh'));
 });
 
