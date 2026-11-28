@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { createFlightState, stepFlight } from '../src/flight-model.js';
+
+test('pilot aileron input produces a roll response at flying airspeed', () => {
+  const state=createFlightState();
+  state.position.y=100;
+  state.velocity.set(0,0,-42);
+  state.controls.roll=1;
+  for(let i=0;i<120;i++) stepFlight(state,1/120,{wind:new THREE.Vector3()});
+  assert.ok(Math.abs(state.attitude.z)>0.01,'aircraft should respond to pilot roll input');
+});
+
+test('zero pilot control input does not command an automatic turn', () => {
+  const state=createFlightState();
+  state.position.y=100;
+  state.velocity.set(0,0,-42);
+  for(let i=0;i<120;i++) stepFlight(state,1/120,{wind:new THREE.Vector3()});
+  assert.ok(Math.abs(state.attitude.z)<1e-8);
+  assert.ok(Math.abs(state.attitude.y)<1e-8);
+});
+
+test('pilot throttle, flap and landing-gear states are represented', () => {
+  const state=createFlightState();
+  state.throttle=0.75;
+  state.flaps=20;
+  state.gearDown=false;
+  stepFlight(state,1/120,{wind:new THREE.Vector3()});
+  assert.ok(state.rpm>650);
+  assert.equal(state.flaps,20);
+  assert.equal(state.gearDown,false);
+});
+
+test('flight state uses finite values through a short control sequence', () => {
+  const state=createFlightState();
+  state.position.y=80;
+  state.velocity.set(0,0,-38);
+  state.controls.pitch=.4;
+  state.controls.roll=-.3;
+  state.controls.yaw=.2;
+  for(let i=0;i<600;i++) stepFlight(state,1/120,{wind:new THREE.Vector3(2,0,1)});
+  assert.ok(Number.isFinite(state.position.length()));
+  assert.ok(Number.isFinite(state.velocity.length()));
+  assert.ok(Number.isFinite(state.attitude.length()));
+});
