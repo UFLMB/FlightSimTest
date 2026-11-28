@@ -1,3 +1,5 @@
+import { C172S, C172S_SIMULATION_DEFAULTS } from "../aircraft/c172s-config.js";
+
 // SI units throughout. 2D side-view model only: no roll, yaw or lateral dynamics.
 export const FIXED_DT = 1 / 120;
 export const KNOTS_PER_MPS = 1.943844492;
@@ -11,7 +13,7 @@ export function createInitialState() {
     gearDown: true, gearCompression: 0, gearContact: true,
     bellyStrike: false, touchdown: false, touchdownImpactG: 0,
     maxTouchdownSinkRate: 0,
-    rpm: 700, onGround: true, simulationTime: 0,
+    rpm: C172S_SIMULATION_DEFAULTS.initialRpm, onGround: true, simulationTime: 0,
     angleOfAttack: 0, airspeed: 0, stallSeverity: 0,
     stallWarning: false, liftCoefficient: 0, lift: 0,
     drag: 0, thrust: 0, loadFactor: 0
@@ -30,11 +32,11 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   const gearDown = controls.gearDown ?? s.gearDown ?? true;
   const windX = (environment.windX ?? 0) + (environment.gustX ?? 0);
   const windY = (environment.windY ?? 0) + (environment.gustY ?? 0);
-  const density = environment.airDensity ?? 1.225;
-  const mass = environment.mass ?? 1043;
-  const gravity = 9.80665;
-  const wingArea = 16.2;
-  const meanChord = 1.49;
+  const density = environment.airDensity ?? C172S_SIMULATION_DEFAULTS.airDensityKgM3;
+  const mass = environment.mass ?? C172S.mass.defaultScenarioKg;
+  const gravity = C172S_SIMULATION_DEFAULTS.gravityMps2;
+  const wingArea = C172S.geometry.wingAreaM2;
+  const meanChord = C172S.geometry.meanAerodynamicChordM;
 
   const airVx = s.vx - windX;
   const airVy = s.vy - windY;
@@ -125,7 +127,7 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   s.flaps = flaps;
   s.brakes = brakes;
   s.gearDown = gearDown;
-  const targetRpm = 700 + throttle * 1900;
+  const targetRpm = C172S.engine.idleRpmApprox + throttle * (C172S.engine.maxRpm - C172S.engine.idleRpmApprox);
   s.rpm += (targetRpm - s.rpm) * (1 - Math.exp(-2.8 * dt));
   s.simulationTime += dt;
   s.angleOfAttack = alpha;
