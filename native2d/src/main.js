@@ -8,11 +8,12 @@ let state = createInitialState();
 let previousState = state;
 let paused = false;
 let lastTime = performance.now();
-const controls = { throttle: 0, elevator: 0, flaps: 0 };
+const controls = { throttle: 0, elevator: 0, flaps: 0, brakes: 0, gearDown: true };
 const environment = { windX: 0, windY: 0 };
 const byId = (id) => document.getElementById(id);
 const throttleInput = byId("throttle");
 const elevatorInput = byId("elevator");
+const brakesInput = byId("brakes");
 
 function setThrottle(value) {
   controls.throttle = Math.max(0, Math.min(1, value));
@@ -24,6 +25,15 @@ function setElevator(value) {
   elevatorInput.value = String(controls.elevator);
   byId("elevator-value").textContent = `${Math.round(controls.elevator * 100)}%`;
 }
+function setBrakes(value) {
+  controls.brakes = Math.max(0, Math.min(1, value));
+  brakesInput.value = String(controls.brakes);
+  byId("brakes-value").textContent = `${Math.round(controls.brakes * 100)}%`;
+}
+function setGear(down) {
+  controls.gearDown = Boolean(down);
+  byId("gear-button").textContent = `Landing gear: ${controls.gearDown ? "DOWN" : "UP"}`;
+}
 function reset() {
   state = createInitialState();
   previousState = state;
@@ -34,6 +44,8 @@ function reset() {
 
 throttleInput.addEventListener("input", (event) => setThrottle(Number(event.target.value)));
 elevatorInput.addEventListener("input", (event) => setElevator(Number(event.target.value)));
+brakesInput.addEventListener("input", (event) => setBrakes(Number(event.target.value)));
+byId("gear-button").addEventListener("click", () => setGear(!controls.gearDown));
 byId("takeoff-button").addEventListener("click", () => setThrottle(1));
 byId("reset-button").addEventListener("click", reset);
 byId("pause-button").addEventListener("click", () => {
@@ -50,6 +62,7 @@ window.addEventListener("keydown", (event) => {
   if (event.repeat) return;
   if (event.key === " ") byId("pause-button").click();
   if (event.key.toLowerCase() === "r") reset();
+  if (event.key.toLowerCase() === "g") setGear(!controls.gearDown);
 });
 window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur", () => keys.clear());
@@ -68,6 +81,9 @@ function updateInstruments() {
   byId("vertical-speed").textContent = String(Math.round(state.vy * FEET_PER_METRE * 60));
   byId("pitch").textContent = (state.pitch * 180 / Math.PI).toFixed(1);
   byId("rpm").textContent = String(Math.round(state.rpm));
+  byId("gear-status").textContent = state.gearDown ? "DOWN" : "UP";
+  byId("gear-contact").textContent = state.bellyStrike ? "BELLY STRIKE" : state.gearContact ? "CONTACT" : "CLEAR";
+  byId("gear-status").style.color = state.bellyStrike ? "#ff8e83" : "#e5f5fb";
 }
 
 function interpolateState(a, b, alpha) {
