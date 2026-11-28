@@ -17,10 +17,12 @@ test("throttle produces forward acceleration", () => {
   assert.ok(next.rpm > initial.rpm);
 });
 
-test("state remains finite during a short full-power run", () => {
+test("state and aerodynamic telemetry remain finite during a full-power run", () => {
   let state = createInitialState();
   for (let i = 0; i < 1200; i++) state = stepFlightModel(state, { throttle: 1, elevator: 0.15 }, {}, FIXED_DT);
-  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm"]) assert.ok(Number.isFinite(state[key]), key);
+  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm",
+    "angleOfAttack", "airspeed", "stallSeverity", "liftCoefficient", "lift",
+    "drag", "thrust", "loadFactor"]) assert.ok(Number.isFinite(state[key]), key);
 });
 
 test("fixed-step clock advances in deterministic increments", () => {
@@ -56,4 +58,27 @@ test("takeoff configuration produces a climb after the takeoff roll", () => {
   }
   assert.equal(state.onGround, false);
   assert.ok(state.altitude > 10, `expected a positive climb, got ${state.altitude} m`);
+});
+
+test("high positive angle of attack triggers a progressive stall warning", () => {
+  let state = { ...createInitialState(), altitude: 500, vx: 30, pitch: 0.5, onGround: false };
+  for (let i = 0; i < 120; i++) state = stepFlightModel(state, { throttle: 0.3, elevator: 0 }, {}, FIXED_DT);
+  assert.equal(state.stallWarning, true);
+  assert.ok(state.stallSeverity > 0.5, `stall severity was ${state.stallSeverity}`);
+  assert.ok(state.liftCoefficient < 1.5, "post-stall lift should be below the capped pre-stall value");
+});
+
+test("steady wind changes air-relative speed without changing initial groundspeed", () => {
+  const stillAir = stepFlightModel({ ...createInitialState(), altitude: 100, vx: 40, onGround: false }, {}, {});
+  const headwind = stepFlightModel({ ...createInitialState(), altitude: 100, vx: 40, onGround: false }, {}, { windX: -10 });
+  assert.ok(headwind.airspeed > stillAir.airspeed);
+  assert.equal(headwind.vx, stillAir.vx);
+});
+
+test("gust input changes aerodynamic response and is reported in airspeed", () => {
+  const base = { ...createInitialState(), altitude: 100, vx: 30, onGround: false };
+  const calm = stepFlightModel(base, {}, {});
+  const gust = stepFlightModel(base, {}, { gustX: -8, gustY: 2 });
+  assert.ok(gust.airspeed > calm.airspeed);
+  assert.notEqual(gust.lift, calm.lift);
 });
