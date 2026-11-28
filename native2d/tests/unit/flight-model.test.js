@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, stepFlightModel, createSimulationClock, FIXED_DT } from "../../src/simulation2d/flight-model.js";
 import { C172S } from "../../src/aircraft/c172s-config.js";
+import { stepPropulsion } from "../../src/aircraft/propulsion.js";
 
 test("engine-off initial state remains on the runway", () => {
   let state = createInitialState();
@@ -119,4 +120,28 @@ test("C172S baseline uses traceable 172S reference values", () => {
   assert.ok(Math.abs(C172S.geometry.wingAreaM2 - 16.16) < 0.01);
   assert.equal(C172S.limits.neverExceedKias, 163);
   assert.equal(C172S.referencePerformance.climbRateSeaLevelFpm, 730);
+});
+
+test("C172S fixed-pitch propeller reaches the published static RPM band", () => {
+  const result = stepPropulsion(700, 1, 0, 1.225, 8);
+  assert.ok(result.rpm >= C172S.propeller.staticRpmMin);
+  assert.ok(result.rpm <= C172S.propeller.staticRpmMax);
+  assert.ok(result.thrust > 0);
+});
+
+test("fixed-pitch propeller RPM rises with airspeed at constant full throttle", () => {
+  const staticRun = stepPropulsion(2350, 1, 0, 1.225, 8);
+  const fastRun = stepPropulsion(2350, 1, 55, 1.225, 8);
+  assert.ok(fastRun.rpm > staticRun.rpm);
+  assert.ok(fastRun.rpm <= C172S.engine.maxRpm);
+});
+
+test("propulsive thrust responds to throttle and forward airspeed", () => {
+  const staticFullPower = stepPropulsion(2350, 1, 0, 1.225, 8);
+  const staticIdle = stepPropulsion(2350, 0, 0, 1.225, 8);
+  const cruisePower = stepPropulsion(2650, 1, 55, 1.225, 8);
+  assert.ok(staticFullPower.thrust > staticIdle.thrust);
+  assert.equal(staticIdle.thrust, 0);
+  assert.ok(cruisePower.thrust < staticFullPower.thrust);
+  assert.ok(cruisePower.enginePowerW > 0);
 });
