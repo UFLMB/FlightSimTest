@@ -57,11 +57,11 @@ export function createAircraft(){
   beam(root,[s*3.45,.77,-.30],[s*4.95,.77,-.30],.012,alloy);
   add(new THREE.SphereGeometry(.055,16,12),mat(s<0?'#d33a32':'#38b96c',.3),root,[s*5.42,.80,-.92]);
  }
- airfoil(root,3.55,.94,.18,4.75,paint,.2);
- const elevator=surface(root,[3.0,.045,.27],[0,.18,5.15]);
- add(new THREE.BoxGeometry(.13,1.28,.93),paint,root,[0,.67,4.88],[.08,0,0]);
- const rudder=surface(root,[.06,.9,.28],[0,.78,5.26]);
- box(root,[.08,.72,.08],accent,[0,1.13,4.82]);
+ airfoil(root,3.55,.94,.18,4.9,paint,.2);
+ const elevator=surface(root,[3.0,.045,.27],[0,.18,5.3]);
+ add(new THREE.BoxGeometry(.13,1.28,.93),paint,root,[0,.67,5.03],[.08,0,0]);
+ const rudder=surface(root,[.06,.9,.28],[0,.78,5.41]);
+ box(root,[.08,.72,.08],accent,[0,1.13,4.97]);
  const windshield=new THREE.BufferGeometry(),wv=[-.32,.38,-.83,.32,.38,-.83,-.29,.78,-.28,.29,.78,-.28];windshield.setAttribute('position',new THREE.Float32BufferAttribute(wv,3));windshield.setIndex([0,1,2,1,3,2]);windshield.computeVertexNormals();add(windshield,glass,root).material.side=THREE.DoubleSide;
  for(const s of [-1,1]){
   box(root,[.018,.34,1.15],glass,[s*.365,.48,.05],[0,0,s*.04]);
