@@ -49,6 +49,7 @@ The initial longitudinal model includes:
 - drag derived from dynamic pressure and a drag polar;
 - pitch moment from elevator/control effectiveness and aerodynamic damping;
 - runway contact, simplified damped landing-gear struts, rolling resistance and controllable wheel braking;\n- touchdown event, sink-rate and impact-load telemetry, plus an explicit gear-up belly-strike state;
+- derived flight-phase telemetry for ground, takeoff roll, climb, cruise, descent, approach, flare, rollout, stall and belly strike;
 - wind along the runway, so airspeed and groundspeed remain distinct.
 
 Angle of attack is derived from pitch and the air-relative velocity vector. The lift curve must include a maximum-lift region and a stall/post-stall response. A hard speed cutoff or a throttle-to-speed shortcut is not acceptable. The first coefficient model is a documented approximation to be calibrated against traceable C172-class reference data.
@@ -112,7 +113,7 @@ Test and record tolerances for:
 8. headwind / tailwind effects on airspeed versus groundspeed;
 9. flap changes and braking.
 
-Tests must cover numerical bounds, finite state values, deterministic stepping and ground-contact stability. The scenario tests now verify progressive positive-AoA stall indication, post-stall lift reduction, headwind drag response, gust-driven aerodynamic changes, touchdown detection, sink-rate/impact reporting, gear-up belly-strike indication and stronger braking response. These are regression checks for model behaviour, not validation against certified or measured C172 flight data. The current landing-gear model is intentionally simplified and is not a validated suspension or tyre model. A successful build alone is not acceptance.
+Tests must cover numerical bounds, finite state values, deterministic stepping and ground-contact stability. The scenario tests now verify progressive positive-AoA stall indication, post-stall lift reduction, headwind drag response, gust-driven aerodynamic changes, touchdown detection, sink-rate/impact reporting, gear-up belly-strike indication, stronger braking response and the derived normal-flight phase sequence. These are regression checks for model behaviour, not validation against certified or measured C172 flight data. The current landing-gear model is intentionally simplified and is not a validated suspension or tyre model. A successful build alone is not acceptance.
 
 ## 3. Architecture
 
