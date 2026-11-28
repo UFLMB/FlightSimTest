@@ -4,7 +4,7 @@ import * as THREE from 'three';
 // this is an integration foundation, not a validated C172S aerodynamic model.
 const G=9.80665, MASS=1110, WING_AREA=16.17, RHO0=1.225;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function createFlightState(){return{position:new THREE.Vector3(0,1.25,0),velocity:new THREE.Vector3(),attitude:new THREE.Quaternion(),angularVelocity:new THREE.Vector3(),throttle:0,flaps:0,brakes:0,rpm:650,onGround:true,paused:false,controls:{pitch:0,roll:0,yaw:0}}}
+export function createFlightState(){return{position:new THREE.Vector3(0,1.25,0),velocity:new THREE.Vector3(),attitude:new THREE.Quaternion(),angularVelocity:new THREE.Vector3(),throttle:0,flaps:0,brakes:0,rpm:0,onGround:true,paused:false,controls:{pitch:0,roll:0,yaw:0}}}
 export function stepFlight(state,dt,environment={}) {
  const s=state,c=s.controls;const density=environment.density??RHO0,wind=environment.wind??new THREE.Vector3(1.2,0,0);
  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(s.attitude),up=new THREE.Vector3(0,1,0).applyQuaternion(s.attitude),right=new THREE.Vector3(1,0,0).applyQuaternion(s.attitude);
@@ -17,8 +17,7 @@ export function stepFlight(state,dt,environment={}) {
  const cd=.032+.055*cl*cl+0.018+s.flaps*.0018;
  const drag=q*WING_AREA*cd;
  const thrustMax=2100*(density/RHO0);
- s.rpm=650+s.throttle*2050*(1-Math.min(speed/100,.18));
- const thrust=thrustMax*s.throttle*Math.max(.2,1-speed/115);
+ const thrust=thrustMax*THREE.MathUtils.clamp(s.rpm/2700,0,1)*Math.max(.2,1-speed/115);
  const force=new THREE.Vector3(0,-MASS*G,0).addScaledVector(up,lift).addScaledVector(airVelocity.clone().normalize(),-drag).addScaledVector(forward,thrust);
  if(s.onGround){force.y=Math.max(0,force.y);force.addScaledVector(airVelocity.clone().setY(0),-(s.brakes*.9+.025)*MASS)}
  s.velocity.addScaledVector(force,dt/MASS);
