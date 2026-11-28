@@ -16,7 +16,7 @@ export function createInitialState() {
     maxTouchdownSinkRate: 0,
     rpm: C172S_SIMULATION_DEFAULTS.initialRpm, onGround: true, simulationTime: 0,
     angleOfAttack: 0, airspeed: 0, stallSeverity: 0,
-    enginePowerW: 0, propulsivePowerW: 0, inducedVelocity: 0,
+    enginePowerW: 0, propulsivePowerW: 0,
     stallWarning: false, liftCoefficient: 0, lift: 0,
     drag: 0, thrust: 0, loadFactor: 0
   };
@@ -133,7 +133,6 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   s.rpm = propulsion.rpm;
   s.enginePowerW = propulsion.enginePowerW;
   s.propulsivePowerW = propulsion.propulsivePowerW;
-  s.inducedVelocity = propulsion.inducedVelocity;
   s.simulationTime += dt;
   s.angleOfAttack = alpha;
   s.airspeed = airspeed;
@@ -145,7 +144,7 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   s.loadFactor = lift / (mass * gravity);
 
   for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm",
-    "angleOfAttack", "airspeed", "stallSeverity", "enginePowerW", "propulsivePowerW", "inducedVelocity", "liftCoefficient", "lift",
+    "angleOfAttack", "airspeed", "stallSeverity", "enginePowerW", "propulsivePowerW", "liftCoefficient", "lift",
     "drag", "thrust", "loadFactor", "gearCompression", "touchdownImpactG",
     "maxTouchdownSinkRate"]) {
     if (!Number.isFinite(s[key])) throw new Error(`Non-finite simulation state: ${key}`);
