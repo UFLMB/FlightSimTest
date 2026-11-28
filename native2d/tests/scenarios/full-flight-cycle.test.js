@@ -37,13 +37,9 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
     } else if (state.onGround) {
       // After touchdown, idle power and full wheel braking until stopped.
       controls = { throttle: 0, elevator: 0, flaps: 0, brakes: 1, gearDown: true };
-    } else if (state.altitude > 220 && !cruiseReached) {
-      // Reduce pitch input to settle into level flight near the target altitude.
+    } else if (!cruiseReached || cruiseSteps < 8 / FIXED_DT) {
+      // Capture level flight, then hold a measurable cruise segment.
       controls = { throttle: 0.62, elevator: clamp(0.32 - state.vy * 0.012, 0.20, 0.42), flaps: 0, brakes: 0, gearDown: true };
-    } else if (state.altitude > 160 && !descentStarted) {
-      cruiseReached = true;
-      // Hold a short cruise segment before beginning a controlled descent.
-      controls = { throttle: 0.58, elevator: clamp(0.32 - state.vy * 0.012, 0.20, 0.42), flaps: 0, brakes: 0, gearDown: true };
     } else if (state.altitude > 35) {
       descentStarted = true;
       // Reduce power and lower the nose for a stable, shallow descent.
@@ -65,7 +61,10 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
 
     phase = classifyFlightPhase(state, phase);
     observed.add(phase);
-    if (phase === P.CRUISE) cruiseReached = true;
+    if (phase === P.CRUISE) {
+      cruiseReached = true;
+      cruiseSteps += 1;
+    }
     if (phase === P.APPROACH) approachReached = true;
     if (phase === P.FLARE) flareReached = true;
     if (state.onGround && touchdownCount > 0 && phase === P.ROLLOUT) rolloutStarted = true;
@@ -86,6 +85,7 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
   assert.ok(observed.has(P.TAKEOFF_ROLL), "takeoff roll phase must be observed");
   assert.ok(observed.has(P.CLIMB), "climb phase must be observed");
   assert.equal(cruiseReached, true, "aircraft must reach the cruise segment");
+  assert.ok(observed.has(P.CRUISE), "cruise phase must be observed");
   assert.equal(descentStarted, true, "aircraft must begin descent");
   assert.equal(approachReached, true, "approach phase must be observed");
   assert.equal(flareReached, true, "flare phase must be observed");
