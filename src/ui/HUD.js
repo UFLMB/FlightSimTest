@@ -80,8 +80,10 @@ export class InputController {
   }
 
   bindTouch() {
-    const zone = document.querySelector(".stick-base");
-    const knob = document.querySelector("#stick-knob");
+    // The gyro indicator doubles as a direct-touch virtual stick. This gives
+    // phones without motion sensors (or denied gyro permission) a real backup.
+    const zone = document.querySelector(".gyro-visual");
+    const knob = document.querySelector("#gyro-indicator");
     if (zone && knob) {
       const move = event => {
         const rect = zone.getBoundingClientRect();
