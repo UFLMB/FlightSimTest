@@ -103,10 +103,10 @@ function createTerrainMesh() {
     for (let ix = 0; ix <= segments; ix++) {
       const x = -HALF + ix * step, z = -HALF + iz * step;
       const hill = terrainHeightAt(x, z);
-      const airportFlat = Math.abs(x) < 200 && z > -90 && z < 130;
-      const runwayFlat = Math.abs(x) < 26 && z > -130 && z < 480;
-      const micro = (airportFlat || runwayFlat) ? 0 : (Math.sin(x * .018) * Math.cos(z * .014) + Math.sin((x + z) * .009) * .5 + Math.sin(x * .071 + z * .043) * .18) * .34;
-      positions.push(x, hill + micro, z);
+      // Keep rendered terrain and the flight/landing height query on one
+      // shared surface. Fine surface detail comes from PBR normals, not a
+      // visual-only height offset that aircraft physics cannot collide with.
+      positions.push(x, hill, z);
       uvs.push(ix / segments * 180, iz / segments * 180);
       if (tileAt(x, z) === -1) color.setRGB(.48, .64, .68);
       else if (hill > 10) color.setRGB(.84, .8, .69);
