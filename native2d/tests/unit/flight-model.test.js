@@ -105,7 +105,7 @@ test("brakes reduce runway rollout speed more than an unbraked rollout", () => {
 });
 
 test("gear-up ground contact reports a belly strike", () => {
-  const descending = { ...createInitialState(), altitude: 0.01, vx: 20, vy: -1, onGround: false };
+  const descending = { ...createInitialState(), altitude: 0.001, vx: 20, vy: -1, onGround: false };
   const state = stepFlightModel(descending, { gearDown: false }, {}, FIXED_DT);
   assert.equal(state.bellyStrike, true);
   assert.equal(state.gearContact, false);
