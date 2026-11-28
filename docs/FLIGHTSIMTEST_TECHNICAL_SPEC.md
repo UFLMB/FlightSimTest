@@ -66,6 +66,10 @@ Initial controls:
 
 Keyboard and touch controls use the same command layer. Input handling is not embedded in physics calculations. Control limits and response rates are configurable.
 
+**Pilot authority is mandatory:** no automatic takeoff, climb, cruise, turn, descent, flare or landing; no hidden AI pilot or control-assist law may issue or alter aircraft commands. The pilot commands the aircraft. The environment independently controls only weather/atmospheric/world state and applies its physical effects. The 2D stage exposes only the controls representable in its longitudinal model; it must not pretend to simulate aileron, rudder, roll or yaw. The 3D stage must expose pilot-operated aileron, rudder, elevator, throttle, trim, flaps, brakes, landing gear and the systems appropriate to the selected aircraft equipment. Any future autopilot would require an explicit product decision and must never be silently enabled.
+
+The deterministic controller used by automated tests is test infrastructure only. It must not be active in ordinary gameplay.
+
 ### 2.4 2D presentation
 
 Use Canvas 2D for the initial lightweight side-view renderer. Show:
