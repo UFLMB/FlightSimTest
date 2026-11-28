@@ -48,7 +48,7 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
       // Reduce angle of attack after the initial climb, then hold a stable cruise segment.
       const elevator = clamp(0.12 - (state.angleOfAttack - 0.12) * 2, -0.2, 0.12);
       controls = { throttle: 0.72, elevator, flaps: 0, brakes: 0, gearDown: true };
-    } else if (state.altitude > 35) {
+    } else if (state.altitude > 8) {
       descentStarted = true;
       // Reduce power and lower the nose for a stable, shallow descent.
       controls = { throttle: 0.18, elevator: 0.08, flaps: 0.25, brakes: 0, gearDown: true };
