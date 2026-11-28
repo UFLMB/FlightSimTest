@@ -101,8 +101,8 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
       const rollingResistance = 0.025 + brakes * 0.42;
       const brakeDelta = Math.min(Math.abs(s.vx), rollingResistance * gravity * dt);
       s.vx -= Math.sign(s.vx) * brakeDelta;
-      s.pitchRate *= Math.exp(-dt * (2.2 + brakes * 2));
-      s.pitch *= Math.exp(-dt * 0.35);
+      s.pitchRate *= Math.exp(-dt * (0.2 + brakes * 0.5));
+      s.pitch *= Math.exp(-dt * 0.05);
     } else {
       s.gearContact = false;
       s.gearCompression = 0;
