@@ -28,6 +28,12 @@ The original **Flight Simulator 3D v2.8** Scratch project is preserved as a refe
 
 This first aerodynamics pass replaces the old Scratch-derived acceleration model with an SI-unit aerodynamic model. It is a simulation foundation, not a claim of certified flight dynamics. Further work is required for a complete high-fidelity experience: aircraft-specific performance data and trim, richer cockpit/instrument interaction, sound, traffic, navigation and extensive crosswind/take-off/landing regression scenarios. Aircraft-specific tuning should be based on the final selected aircraft rather than guessed specifications.
 
+## Current engineering audit
+
+The phase-14 branch is the active native development line; it is not yet the production Pages version. The original Scratch source remains preserved on `main`. The current native build is a prototype foundation and must pass browser/device acceptance checks before it replaces the public fallback.
+
+The first hardening pass addresses two verified defects: collision detection now samples the aircraft's full movement segment (rather than only the endpoint), and rendered terrain no longer applies a visual-only height offset that disagrees with the physics terrain query. The mobile pitch/bank control surface is also wired as a direct-touch joystick, so gyroscope access is optional rather than mandatory.
+
 ## Validation
 
 `npm test` runs automated terrain and flight-model regression tests. `npm run build` creates the static browser build. The original Scratch project file remains unchanged in the repository and the previous native build is preserved in Git history and the `native-threejs-pre-parity-backup` branch.
