@@ -2,30 +2,10 @@ import { C172S } from "../aircraft/c172s-config.js";
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-function idealStaticThrust(powerW, density, diskArea) {
-  if (powerW <= 0 || density <= 0) return 0;
-  const inducedVelocity = Math.cbrt(powerW / (2 * density * diskArea));
-  return 2 * density * diskArea * inducedVelocity * inducedVelocity;
-}
-
-function solveInducedVelocity(powerW, density, diskArea, forwardSpeed) {
-  if (powerW <= 0 || density <= 0) return 0;
-  let low = 0;
-  let high = Math.max(1, Math.cbrt(powerW / (2 * density * diskArea)) * 2);
-  for (let i = 0; i < 48; i += 1) {
-    const mid = (low + high) * 0.5;
-    const requiredPower = 2 * density * diskArea * mid *
-      (forwardSpeed + mid) * (forwardSpeed + mid);
-    if (requiredPower > powerW) high = mid;
-    else low = mid;
-  }
-  return (low + high) * 0.5;
-}
-
 /**
  * Simplified fixed-pitch engine/propeller model.
- * Published limits are sourced from the C172S POH/TCDS; the thrust anchor,
- * power-transfer factor and RPM/airspeed interpolation remain provisional.
+ * Published limits are sourced from the C172S POH/TCDS. Static thrust,
+ * propulsive efficiency and RPM/airspeed interpolation are provisional.
  */
 export function stepPropulsion(previousRpm, throttle, airspeed, density, dt) {
   const { engine, propeller } = C172S;
@@ -45,30 +25,14 @@ export function stepPropulsion(previousRpm, throttle, airspeed, density, dt) {
   const densityRatio = clamp(rho / 1.225, 0, 1.2);
   const enginePowerW = engine.ratedPowerW * command *
     clamp(rpm / engine.maxRpm, 0, 1) * densityRatio;
+  const propulsivePowerW = enginePowerW * propeller.provisionalPropulsivePowerFactor;
 
-  const radius = propeller.diameterM * 0.5;
-  const diskArea = Math.PI * radius * radius;
-  const referenceRpm = staticRpm;
-  const referenceShaftPower = engine.ratedPowerW * referenceRpm / engine.maxRpm;
-  const referenceEffectivePower = referenceShaftPower *
-    propeller.provisionalPropulsivePowerFactor;
-  const idealReferenceStaticThrust = idealStaticThrust(referenceEffectivePower, 1.225, diskArea);
-  const staticAnchorScale = idealReferenceStaticThrust > 0
-    ? Math.pow(propeller.prototypeStaticThrustAnchorN / idealReferenceStaticThrust, 1.5)
-    : 0;
-  const effectivePropulsivePower = enginePowerW *
-    propeller.provisionalPropulsivePowerFactor * staticAnchorScale;
-  const inducedVelocity = solveInducedVelocity(
-    effectivePropulsivePower, rho, diskArea, speed
-  );
-  const thrust = 2 * rho * diskArea * inducedVelocity * (speed + inducedVelocity);
+  // A fixed-pitch propeller has a speed-dependent RPM and a finite static
+  // thrust ceiling. Above low speed, thrust follows useful propulsive power / TAS.
+  const rpmRatio = rpm / staticRpm;
+  const staticThrustLimitN = propeller.prototypeStaticThrustAnchorN * rpmRatio * rpmRatio;
+  const powerLimitedThrustN = propulsivePowerW / Math.max(speed, 1);
+  const thrust = Math.max(0, Math.min(staticThrustLimitN, powerLimitedThrustN));
 
-  return {
-    rpm,
-    targetRpm,
-    enginePowerW,
-    thrust,
-    inducedVelocity,
-    propulsivePowerW: effectivePropulsivePower
-  };
+  return { rpm, targetRpm, enginePowerW, propulsivePowerW, thrust, staticThrustLimitN };
 }
