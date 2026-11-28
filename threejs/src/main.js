@@ -40,14 +40,23 @@ function setup(){
  updateCamera();requestAnimationFrame(frame);loading.classList.add('hidden');
 }
 function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight)}
-function onKeyDown(e){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!keys.has(e.code)){if(e.code==='KeyV')toggleCamera();if(e.code==='KeyP')setPaused(!paused);if(e.code==='KeyR')reset();if(e.code==='KeyG')state.gearDown=!state.gearDown;if(e.code==='KeyF')state.flaps=state.flaps===0?10:state.flaps===10?20:30===state.flaps?0:30}keys.add(e.code)}
+function onKeyDown(e){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!keys.has(e.code)){if(e.code==='KeyV')toggleCamera();if(e.code==='KeyP')setPaused(!paused);if(e.code==='KeyR')reset();if(e.code==='KeyF')state.flaps=state.flaps===0?10:state.flaps===10?20:30===state.flaps?0:30}keys.add(e.code)}
 function pilotInputs(){
  const c=state.controls;c.pitch=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0);c.roll=(keys.has('KeyA')?1:0)-(keys.has('KeyD')?1:0);c.yaw=(keys.has('KeyQ')?1:0)-(keys.has('KeyE')?1:0);
  if(keys.has('ShiftLeft')||keys.has('ShiftRight'))state.throttle=Math.min(1,state.throttle+.34*FIXED_DT);
  if(keys.has('ControlLeft')||keys.has('ControlRight'))state.throttle=Math.max(0,state.throttle-.34*FIXED_DT);
  state.brakes=keys.has('Space')?1:0;
 }
-function frame(now){requestAnimationFrame(frame);if(!renderer)return;const dt=Math.min((now-last)/1000||0,.05);last=now;if(!paused){accumulator+=dt;while(accumulator>=FIXED_DT){pilotInputs();stepFlight(state,FIXED_DT,{wind});accumulator-=FIXED_DT}}updateCamera();updateTelemetry();renderer.render(scene,camera)}
+function animateAircraft(dt){
+ if(!aircraft)return;
+ const parts=aircraft.userData;
+ if(parts.propeller)parts.propeller.rotation.z+=state.rpm*(Math.PI*2/60)*dt;
+ for(const a of parts.ailerons||[])a.rotation.x=state.controls.roll*.22*a.userData.side;
+ for(const f of parts.flaps||[])f.rotation.x=-THREE.MathUtils.degToRad(state.flaps)*.8;
+ if(parts.elevator)parts.elevator.rotation.x=-state.controls.pitch*.24;
+ if(parts.rudder)parts.rudder.rotation.y=state.controls.yaw*.28;
+}
+function frame(now){requestAnimationFrame(frame);if(!renderer)return;const dt=Math.min((now-last)/1000||0,.05);last=now;if(!paused){accumulator+=dt;while(accumulator>=FIXED_DT){pilotInputs();stepFlight(state,FIXED_DT,{wind});accumulator-=FIXED_DT}}animateAircraft(dt);updateCamera();updateTelemetry();renderer.render(scene,camera)}
 function updateCamera(){
  if(!aircraft||!camera)return;
  aircraft.position.copy(state.position);aircraft.quaternion.copy(state.attitude);
@@ -57,7 +66,7 @@ function updateCamera(){
 function updateTelemetry(){
  const speed=state.velocity.clone().sub(wind).length()*1.94384,heading=(Math.atan2(-new THREE.Vector3(0,0,-1).applyQuaternion(state.attitude).x,-new THREE.Vector3(0,0,-1).applyQuaternion(state.attitude).z)*180/Math.PI+360)%360;
  el('airspeed').textContent=Math.round(speed);el('altitude').textContent=Math.max(0,Math.round(state.position.y*3.28084));el('vertical-speed').textContent=Math.round(state.velocity.y*196.85);el('rpm').textContent=Math.round(state.rpm);el('heading').textContent=String(Math.round(heading)).padStart(3,'0');
- el('throttle-readout').textContent=Math.round(state.throttle*100)+'%';el('flaps-readout').textContent=state.flaps+'°';el('gear-readout').textContent=state.gearDown?'DOWN':'UP';el('wind-readout').textContent='045 / 04 KT';el('sim-state').textContent=paused?'PAUSED':state.position.y>1.3?'AIRBORNE':'PARKED';el('camera-label').textContent=externalView?'EXTERNAL VIEW':'COCKPIT VIEW';
+ el('throttle-readout').textContent=Math.round(state.throttle*100)+'%';el('flaps-readout').textContent=state.flaps+'°';el('gear-readout').textContent='FIXED';el('wind-readout').textContent='045 / 04 KT';el('sim-state').textContent=paused?'PAUSED':state.position.y>1.3?'AIRBORNE':'PARKED';el('camera-label').textContent=externalView?'EXTERNAL VIEW':'COCKPIT VIEW';
 }
 function toggleCamera(){externalView=!externalView;el('camera-toggle').innerHTML=externalView?'COCKPIT VIEW <kbd>V</kbd>':'EXTERNAL VIEW <kbd>V</kbd>'}
 function setPaused(value){paused=value;el('pause-toggle').innerHTML=paused?'RESUME <kbd>P</kbd>':'PAUSE <kbd>P</kbd>'}
