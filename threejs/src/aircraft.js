@@ -80,7 +80,7 @@ export function createAircraft(){
  }
  box(root,[.7,.07,1.15],paint,[0,.79,.05]);
  box(root,[.68,.09,1.22],cabin,[0,-.12,-.02]);box(root,[.72,.43,.09],dark,[0,.18,-.77]);
- const labels=['ASI','AI','ALT','TC','DG','VSI'],gauges={};
+ const labels=['ASI','AI','ALT','TC','DG','VSI'],gauges={},yokes=[];
  for(let i=0;i<6;i++)gauges[labels[i]]=gauge(root,(i%3-1)*.215,.31-Math.floor(i/3)*.19,labels[i]);
  for(const s of [-1,1]){
   box(root,[.23,.12,.28],seat,[s*.19,.02,.08]);box(root,[.23,.34,.09],seat,[s*.19,.22,.21],[-.08,0,0]);box(root,[.018,.24,.018],alloy,[s*.19,.22,.16]);
