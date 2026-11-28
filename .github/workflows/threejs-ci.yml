@@ -1,0 +1,29 @@
+name: Three.js simulator CI
+
+on:
+  push:
+    branches:
+      - threejs-flight-sim-rebuild
+    paths:
+      - 'threejs/**'
+      - '.github/workflows/threejs-ci.yml'
+  pull_request:
+    paths:
+      - 'threejs/**'
+      - '.github/workflows/threejs-ci.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: threejs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: threejs/package-lock.json
+      - run: npm install
+      - run: npm run build
