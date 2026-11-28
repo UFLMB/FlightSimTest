@@ -29,9 +29,10 @@ function setElevator(value) {
   byId("elevator-value").textContent = `${Math.round(controls.elevator * 100)}%`;
 }
 function setFlaps(degrees) {
-  controls.flaps = Math.max(0, Math.min(30, degrees)) / 30;
-  flapsInput.value = String(Math.round(controls.flaps * 30));
-  byId("flaps-value").textContent = `${Math.round(controls.flaps * 30)}°`;
+  const angle = Math.max(0, Math.min(30, degrees));
+  controls.flaps = angle / 30;
+  flapsInput.value = String(angle);
+  byId("flaps-value").textContent = `${angle}°`;
 }
 function setBrakes(value) {
   controls.brakes = Math.max(0, Math.min(1, value));
@@ -40,17 +41,23 @@ function setBrakes(value) {
 }
 function setGear(down) {
   controls.gearDown = Boolean(down);
-  byId("gear-button").textContent = `Landing gear: ${controls.gearDown ? "DOWN" : "UP"}`;
+  byId("gear-button").textContent = controls.gearDown ? "GEAR DOWN" : "GEAR UP";
+  byId("gear-button").setAttribute("aria-pressed", String(controls.gearDown));
 }
 function reset() {
   state = createInitialState();
   previousState = state;
   setThrottle(0);
   setElevator(0);
+  setFlaps(0);
+  setBrakes(0);
+  setGear(true);
+  paused = false;
+  byId("pause-button").textContent = "Ⅱ  Pause";
   flightPhase = FLIGHT_PHASES.GROUND;
   clock.reset();
+  lastTime = performance.now();
 }
-
 throttleInput.addEventListener("input", (event) => setThrottle(Number(event.target.value)));
 elevatorInput.addEventListener("input", (event) => setElevator(Number(event.target.value)));
 brakesInput.addEventListener("input", (event) => setBrakes(Number(event.target.value)));
@@ -59,7 +66,7 @@ byId("gear-button").addEventListener("click", () => setGear(!controls.gearDown))
 byId("reset-button").addEventListener("click", reset);
 byId("pause-button").addEventListener("click", () => {
   paused = !paused;
-  byId("pause-button").textContent = paused ? "Resume" : "Pause";
+  byId("pause-button").textContent = paused ? "▶  Resume" : "Ⅱ  Pause";
   clock.reset();
   lastTime = performance.now();
 });
@@ -83,10 +90,11 @@ function readKeyboard() {
   if (keys.has("arrowup")) setElevator(controls.elevator + 0.012);
   if (keys.has("arrowdown")) setElevator(controls.elevator - 0.012);
 }
-
 function updateInstruments() {
   const airspeed = Math.hypot(state.vx - environment.windX, state.vy - environment.windY);
-  byId("airspeed").textContent = String(Math.round(airspeed * KNOTS_PER_MPS));
+  const knots = Math.round(airspeed * KNOTS_PER_MPS);
+  byId("airspeed").textContent = String(knots);
+  byId("airspeed-bar").style.width = `${Math.min(100, knots / 160 * 100)}%`;
   byId("altitude").textContent = String(Math.round(state.altitude * FEET_PER_METRE));
   byId("vertical-speed").textContent = String(Math.round(state.vy * FEET_PER_METRE * 60));
   byId("pitch").textContent = (state.pitch * 180 / Math.PI).toFixed(1);
@@ -96,16 +104,17 @@ function updateInstruments() {
   byId("flight-phase").textContent = flightPhase.replaceAll("-", " ").toUpperCase();
   byId("gear-contact").textContent = state.bellyStrike ? "BELLY STRIKE" : state.gearContact ? "CONTACT" : "CLEAR";
   byId("gear-status").style.color = state.bellyStrike ? "#ff8e83" : "#e5f5fb";
+  byId("view-status").textContent = state.onGround ? "ON RUNWAY" : "AIRBORNE";
+  byId("ground-distance").innerHTML = `DIST&nbsp; ${Math.round(state.x)} M`;
+  byId("stall-alert").hidden = !state.stallWarning;
 }
-
 function interpolateState(a, b, alpha) {
   const mixed = { ...b };
-  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm"]) {
+  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm", "flaps", "gearCompression"]) {
     mixed[key] = a[key] + (b[key] - a[key]) * alpha;
   }
   return mixed;
 }
-
 function frame(now) {
   const elapsed = Math.min((now - lastTime) / 1000, 0.1);
   lastTime = now;
@@ -122,8 +131,9 @@ function frame(now) {
   updateInstruments();
   requestAnimationFrame(frame);
 }
-
 setThrottle(0);
 setElevator(0);
 setFlaps(0);
+setBrakes(0);
+setGear(true);
 requestAnimationFrame(frame);
