@@ -36,15 +36,18 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
     let controls;
 
     if (!airborne) {
-      // Full-power takeoff run and rotation input.
+      // Keep takeoff power and rotation input through brief wheel-off hops.
       controls = { throttle: 1, elevator: 0.5, flaps: 0, brakes: 0, gearDown: true };
     } else if (state.onGround) {
-      // After touchdown, idle power and full wheel braking until stopped.
+      // After a confirmed climb and subsequent touchdown, brake to a full stop.
       controls = { throttle: 0, elevator: 0, flaps: 0, brakes: 1, gearDown: true };
+    } else if (state.altitude < 15) {
+      // Preserve the takeoff attitude until a positive climb is established.
+      controls = { throttle: 1, elevator: 0.5, flaps: 0, brakes: 0, gearDown: true };
     } else if (!cruiseReached || cruiseSteps < 8 / FIXED_DT) {
-      // Reduce angle of attack after rotation, then hold a stable cruise segment.
+      // Reduce angle of attack after the initial climb, then hold a stable cruise segment.
       const elevator = clamp(0.12 - (state.angleOfAttack - 0.12) * 2, -0.2, 0.12);
-      controls = { throttle: 0.62, elevator, flaps: 0, brakes: 0, gearDown: true };
+      controls = { throttle: 0.72, elevator, flaps: 0, brakes: 0, gearDown: true };
     } else if (state.altitude > 35) {
       descentStarted = true;
       // Reduce power and lower the nose for a stable, shallow descent.
@@ -61,7 +64,7 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
     }
 
     state = stepFlightModel(state, controls, {}, FIXED_DT);
-    if (!state.onGround) {
+    if (!state.onGround && state.altitude > 1) {
       airborne = true;
       maxClimbRate = Math.max(maxClimbRate, state.vy);
       if (airborneTrace.length < 24) airborneTrace.push({ t: Number(state.simulationTime.toFixed(2)), h: Number(state.altitude.toFixed(2)), vy: Number(state.vy.toFixed(2)), pitch: Number(state.pitch.toFixed(3)), aoa: Number(state.angleOfAttack.toFixed(3)), stall: state.stallWarning, severity: Number(state.stallSeverity.toFixed(2)) });
