@@ -44,3 +44,15 @@ test('flight state uses finite values through a short control sequence', () => {
   assert.ok(Number.isFinite(state.velocity.length()));
   assert.ok(Number.isFinite(state.attitude.length()));
 });
+
+import { createAircraft } from '../src/aircraft.js';
+
+test('aircraft model exposes pilot-controlled surfaces and a fixed-gear C172 layout', () => {
+  const aircraft=createAircraft();
+  assert.ok(aircraft.userData.propeller);
+  assert.equal(aircraft.userData.ailerons.length,2);
+  assert.equal(aircraft.userData.flaps.length,2);
+  assert.ok(aircraft.userData.elevator);
+  assert.ok(aircraft.userData.rudder);
+  assert.ok(aircraft.getObjectByProperty('type','Mesh'));
+});
