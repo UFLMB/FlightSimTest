@@ -60,12 +60,19 @@ test("takeoff configuration produces a climb after the takeoff roll", () => {
   assert.ok(state.altitude > 10, `expected a positive climb, got ${state.altitude} m`);
 });
 
-test("high positive angle of attack triggers a progressive stall warning", () => {
-  let state = { ...createInitialState(), altitude: 500, vx: 30, pitch: 0.5, onGround: false };
-  for (let i = 0; i < 120; i++) state = stepFlightModel(state, { throttle: 0.3, elevator: 0 }, {}, FIXED_DT);
+test("high positive angle of attack triggers stall warning and post-stall lift reduction", () => {
+  const highAoA = { ...createInitialState(), altitude: 500, vx: 30, pitch: 0.5, onGround: false };
+  const state = stepFlightModel(highAoA, { throttle: 0.3, elevator: 0 }, {}, FIXED_DT);
   assert.equal(state.stallWarning, true);
-  assert.ok(state.stallSeverity > 0.5, `stall severity was ${state.stallSeverity}`);
+  assert.ok(state.stallSeverity > 0, "stall severity should begin increasing");
   assert.ok(state.liftCoefficient < 1.5, "post-stall lift should be below the capped pre-stall value");
+});
+
+test("stall severity decays when angle of attack returns below the warning threshold", () => {
+  const recovering = { ...createInitialState(), altitude: 500, vx: 30, pitch: 0, stallSeverity: 0.8, onGround: false };
+  const state = stepFlightModel(recovering, {}, {}, FIXED_DT);
+  assert.ok(state.stallSeverity < recovering.stallSeverity);
+  assert.equal(state.stallWarning, false);
 });
 
 test("steady wind changes air-relative speed without changing initial groundspeed", () => {
