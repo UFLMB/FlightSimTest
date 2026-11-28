@@ -112,7 +112,7 @@ Test and record tolerances for:
 8. headwind / tailwind effects on airspeed versus groundspeed;
 9. flap changes and braking.
 
-Tests must cover numerical bounds, finite state values, deterministic stepping and ground-contact stability. A successful build alone is not acceptance.
+Tests must cover numerical bounds, finite state values, deterministic stepping and ground-contact stability. The first stall/wind scenario tests now verify progressive positive-AoA stall indication, post-stall lift reduction, headwind drag response and gust-driven aerodynamic changes. These are regression checks for model behaviour, not validation against certified or measured C172 flight data. A successful build alone is not acceptance.
 
 ## 3. Architecture
 
@@ -156,11 +156,12 @@ Calibrate the longitudinal model against a single, explicitly selected C172 vari
 
 Improve:
 - lift/drag curves and post-stall behaviour;
+- progressive stall warning/severity, post-stall lift reduction and recovery response;
 - pitch stability and control response;
 - engine/propeller response and fuel burn;
 - centre-of-gravity and payload effects where the 2D model can represent them;
 - landing gear, suspension, tyre friction and touchdown;
-- wind, gusts and controlled turbulence;
+- wind, gusts and controlled turbulence; the current model accepts steady wind and additive gust components, but does not yet include a time-varying weather/gust generator;
 - instrument accuracy and lag.
 
 Only advance when the acceptance scenarios are repeatable and stable.
