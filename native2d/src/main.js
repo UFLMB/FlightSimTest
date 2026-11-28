@@ -5,6 +5,7 @@ import "./style.css";
 const renderer = createRenderer(document.querySelector("#flight-canvas"));
 const clock = createSimulationClock();
 let state = createInitialState();
+let previousState = state;
 let paused = false;
 let lastTime = performance.now();
 const controls = { throttle: 0, elevator: 0, flaps: 0 };
@@ -24,6 +25,7 @@ function setElevator(value) {
 }
 function reset() {
   state = createInitialState();
+  previousState = state;
   setThrottle(0);
   setElevator(0);
   clock.reset();
@@ -67,14 +69,26 @@ function updateInstruments() {
   byId("rpm").textContent = String(Math.round(state.rpm));
 }
 
+function interpolateState(a, b, alpha) {
+  const mixed = { ...b };
+  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm"]) {
+    mixed[key] = a[key] + (b[key] - a[key]) * alpha;
+  }
+  return mixed;
+}
+
 function frame(now) {
   const elapsed = Math.min((now - lastTime) / 1000, 0.1);
   lastTime = now;
   if (!paused) {
     readKeyboard();
-    clock.advance(elapsed, (dt) => { state = stepFlightModel(state, controls, {}, dt); });
+    clock.advance(elapsed, (dt) => {
+      previousState = state;
+      state = stepFlightModel(state, controls, {}, dt);
+    });
   }
-  renderer.render(state);
+  const alpha = paused ? 1 : Math.min(1, (now - lastTime + elapsed * 1000) / (1000 / 120));
+  renderer.render(interpolateState(previousState, state, alpha));
   updateInstruments();
   requestAnimationFrame(frame);
 }
