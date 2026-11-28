@@ -10,7 +10,7 @@ export function stepFlight(state,dt,environment={}) {
  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(s.attitude),up=new THREE.Vector3(0,1,0).applyQuaternion(s.attitude),right=new THREE.Vector3(1,0,0).applyQuaternion(s.attitude);
  const airVelocity=s.velocity.clone().sub(wind),airspeed=airVelocity.length(),speed=Math.max(airspeed,0.1),q=.5*density*speed*speed;
  const bodyAir=airVelocity.clone().applyQuaternion(s.attitude.clone().invert());
- const alpha=Math.atan2(bodyAir.y,-bodyAir.z);
+ const alpha=Math.atan2(-bodyAir.y,-bodyAir.z);
  const flapLift=1+s.flaps*.012;
  const cl=clamp(.24+alpha*4.7,-.85,1.42)*flapLift;
  const lift=Math.min(q*WING_AREA*cl, MASS*G*2.1);
