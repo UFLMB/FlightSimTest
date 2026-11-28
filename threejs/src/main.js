@@ -35,9 +35,31 @@ function makeWorld(){
  const sun=new THREE.DirectionalLight('#fff1d7',3.2);sun.position.set(-450,700,-350);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-160;sun.shadow.camera.right=160;sun.shadow.camera.top=160;sun.shadow.camera.bottom=-160;scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),material('#52634b'));ground.rotation.x=-Math.PI/2;ground.position.y=-.2;ground.receiveShadow=true;scene.add(ground);
  scene.add(makeRunway());
- // Taxiway apron and hangars give the initial airfield a legible 3D scale.
+ // Taxiway system, marked apron and service stands.
  const apron=new THREE.Mesh(new THREE.BoxGeometry(240,.08,150),material('#646b6b'));apron.position.set(160,-.1,-85);scene.add(apron);
- for(let i=0;i<4;i++){const h=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(46,15,32),material('#aeb7b8'));body.position.y=7.5;h.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(50,2,36),material('#53616a'));roof.position.y=16;h.add(roof);h.position.set(115+i*54,0,-180);scene.add(h)}
+ const taxi=new THREE.Mesh(new THREE.BoxGeometry(72,.07,170),material('#555e60'));taxi.position.set(47,-.12,-85);scene.add(taxi);
+ const taxiLine=new THREE.Mesh(new THREE.BoxGeometry(.7,.018,165),material('#e6c45b'));taxiLine.position.set(47,-.075,-85);scene.add(taxiLine);
+ for(const x of [12,82]){const edgeLine=new THREE.Mesh(new THREE.BoxGeometry(.22,.018,164),material('#d8ded8'));edgeLine.position.set(x,-.074,-85);scene.add(edgeLine)}
+ for(let i=0;i<7;i++){const stand=new THREE.Mesh(new THREE.BoxGeometry(25,.018,1.2),material('#e3e5dc'));stand.position.set(104+i*34,-.055,-135);scene.add(stand)}
+ // Detailed maintenance hangars: segmented doors, roof ribs, glazing and apron lights.
+ for(let i=0;i<4;i++){
+  const h=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(46,15,32),material('#aeb7b8'));body.position.y=7.5;h.add(body);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(50,2,36),material('#53616a'));roof.position.y=16;h.add(roof);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(31,11,.3),material('#35434b'));door.position.set(0,5.6,-16.2);h.add(door);
+  for(let k=0;k<6;k++){const seam=new THREE.Mesh(new THREE.BoxGeometry(.16,10.5,.12),material('#83949b'));seam.position.set(-14+k*5.6,5.6,-16.4);h.add(seam)}
+  const window=new THREE.Mesh(new THREE.BoxGeometry(27,1.6,.18),material('#9bc4d1',.3));window.position.set(0,13,-16.3);h.add(window);
+  for(let k=0;k<5;k++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.18,1.9,35),material('#7e8d92'));rib.position.set(-22+k*11,16.9,0);h.add(rib)}
+  h.position.set(115+i*54,0,-180);scene.add(h);
+ }
+ // Low terminal/control building, glass frontage, tower and antenna mast.
+ const terminal=new THREE.Group();
+ const terminalBody=new THREE.Mesh(new THREE.BoxGeometry(100,9,24),material('#b8c2c3'));terminalBody.position.y=4.5;terminal.add(terminalBody);
+ const glazing=new THREE.Mesh(new THREE.BoxGeometry(94,4.5,.35),new THREE.MeshStandardMaterial({color:'#6e9eae',metalness:.2,roughness:.22}));glazing.position.set(0,4.9,-12.2);terminal.add(glazing);
+ const terminalRoof=new THREE.Mesh(new THREE.BoxGeometry(104,1.5,27),material('#34434b'));terminalRoof.position.y=9.7;terminal.add(terminalRoof);
+ const tower=new THREE.Mesh(new THREE.BoxGeometry(11,28,11),material('#aeb8bb'));tower.position.set(-55,14,0);terminal.add(tower);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(16,5,16),material('#405b66'));cab.position.set(-55,30,0);terminal.add(cab);
+ const cabGlass=new THREE.Mesh(new THREE.BoxGeometry(16.2,3.8,16.2),new THREE.MeshStandardMaterial({color:'#8db7c7',metalness:.2,roughness:.2}));cabGlass.position.set(-55,30,0);terminal.add(cabGlass);
+ terminal.position.set(205,0,-30);scene.add(terminal);
  // Layered distant hills create horizon depth without external, unlicensed assets.
  for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=2700+Math.sin(i*8)*280,h=130+(i%5)*34;const hill=new THREE.Mesh(new THREE.ConeGeometry(380,h,7),material(i%2?'#657d72':'#718878'));hill.position.set(Math.cos(a)*r,h/2-20,Math.sin(a)*r-600);scene.add(hill)}
  const cloudMat=new THREE.MeshStandardMaterial({color:'#f4f7f7',roughness:1});
