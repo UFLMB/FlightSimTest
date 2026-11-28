@@ -21,15 +21,14 @@ test('zero pilot control input does not command an automatic turn', () => {
   assert.ok(Math.abs(state.attitude.y)<1e-8);
 });
 
-test('pilot throttle, flap and landing-gear states are represented', () => {
+test('pilot throttle and flap controls are represented; C172S gear remains fixed', () => {
   const state=createFlightState();
   state.throttle=0.75;
   state.flaps=20;
-  state.gearDown=false;
   stepFlight(state,1/120,{wind:new THREE.Vector3()});
   assert.ok(state.rpm>650);
   assert.equal(state.flaps,20);
-  assert.equal(state.gearDown,false);
+  assert.equal(state.gearDown,undefined);
 });
 
 test('flight state uses finite values through a short control sequence', () => {
