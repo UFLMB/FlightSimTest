@@ -148,7 +148,7 @@ docs/
   test-matrix.md
 ```
 
-Use JavaScript ES modules and Vite. The first phase does not need Three.js or WebGL. Add Three.js only when the project enters the 3D upgrade phase.
+Use JavaScript ES modules and Vite inside the isolated `native2d/` application directory. Preserve the repository-root package scripts and all original Scratch packaging files. The first phase does not need Three.js or WebGL. Add Three.js only when the project enters the 3D upgrade phase.
 
 ## 4. Phase 2 — Strengthen the 2D flight model
 
