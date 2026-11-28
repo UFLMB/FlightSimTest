@@ -29,7 +29,11 @@ export const C172S = Object.freeze({
   propeller: {
     diameterM: 1.9304, // 76 in maximum published diameter
     staticRpmMin: 2300,
-    staticRpmMax: 2400
+    staticRpmMax: 2400,
+    // Explicit prototype assumptions, not published C172S performance data.
+    prototypeStaticThrustAnchorN: 2350,
+    provisionalPropulsivePowerFactor: 0.78,
+    rpmRiseToMaxAirspeedMps: 65
   },
   limits: {
     maneuveringKiasAtMaxWeight: 105,
