@@ -4,7 +4,7 @@ import * as THREE from 'three';
 // this is an integration foundation, not a validated C172S aerodynamic model.
 const G=9.80665, MASS=1110, WING_AREA=16.17, RHO0=1.225;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function createFlightState(){return{position:new THREE.Vector3(0,1.25,0),velocity:new THREE.Vector3(),attitude:new THREE.Quaternion(),angularVelocity:new THREE.Vector3(),throttle:0,flaps:0,gearDown:true,brakes:0,rpm:650,onGround:true,paused:false,controls:{pitch:0,roll:0,yaw:0}}}
+export function createFlightState(){return{position:new THREE.Vector3(0,1.25,0),velocity:new THREE.Vector3(),attitude:new THREE.Quaternion(),angularVelocity:new THREE.Vector3(),throttle:0,flaps:0,brakes:0,rpm:650,onGround:true,paused:false,controls:{pitch:0,roll:0,yaw:0}}}
 export function stepFlight(state,dt,environment={}) {
  const s=state,c=s.controls;const density=environment.density??RHO0,wind=environment.wind??new THREE.Vector3(1.2,0,0);
  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(s.attitude),up=new THREE.Vector3(0,1,0).applyQuaternion(s.attitude),right=new THREE.Vector3(1,0,0).applyQuaternion(s.attitude);
@@ -14,7 +14,7 @@ export function stepFlight(state,dt,environment={}) {
  const flapLift=1+s.flaps*.012;
  const cl=clamp(.24+alpha*4.7,-.85,1.42)*flapLift;
  const lift=Math.min(q*WING_AREA*cl, MASS*G*2.1);
- const cd=.032+.055*cl*cl+(s.gearDown?.018:0)+s.flaps*.0018;
+ const cd=.032+.055*cl*cl+0.018+s.flaps*.0018;
  const drag=q*WING_AREA*cd;
  const thrustMax=2100*(density/RHO0);
  s.rpm=650+s.throttle*2050*(1-Math.min(speed/100,.18));
