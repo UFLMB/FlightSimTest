@@ -26,7 +26,7 @@ test('pilot throttle and flap controls are represented; C172S gear remains fixed
   state.throttle=0.75;
   state.flaps=20;
   stepFlight(state,1/120,{wind:new THREE.Vector3()});
-  assert.ok(state.rpm>650);
+  assert.equal(state.rpm,0,'engine RPM is supplied by the separate engine system');
   assert.equal(state.flaps,20);
   assert.equal(state.gearDown,undefined);
 });
@@ -70,4 +70,38 @@ test('C172-inspired airframe retains a high-wing single-engine trainer proportio
   const size=bounds.getSize(new THREE.Vector3());
   assert.ok(size.x>10.5,'wing span should be approximately 10.97 m');
   assert.ok(size.z>7.5,'overall length should be in the C172 class, not a short toy-like body');
+});
+
+import { createEngineState, stepEngine } from '../src/engine.js';
+
+test('engine requires battery master, magnetos, fuel and a held starter command', () => {
+  const engine=createEngineState();
+  for(let i=0;i<180;i++) stepEngine(engine,1/120,{throttle:.08,starter:true});
+  assert.equal(engine.running,false,'starter must not crank without electrical power and magnetos');
+  engine.masterOn=true;engine.magnetosOn=true;
+  for(let i=0;i<180;i++) stepEngine(engine,1/120,{throttle:.08,starter:true});
+  assert.equal(engine.running,true,'engine should catch after sustained pilot starter input');
+  assert.ok(engine.rpm>=650);
+});
+
+test('engine fuel consumption and alternator bus voltage follow engine state', () => {
+  const engine=createEngineState();
+  engine.masterOn=true;engine.magnetosOn=true;
+  for(let i=0;i<180;i++) stepEngine(engine,1/120,{throttle:.45,starter:true});
+  for(let i=0;i<600;i++) stepEngine(engine,1/120,{throttle:.45,starter:false});
+  assert.ok(engine.fuelGallons<40,'running engine consumes fuel');
+  assert.ok(engine.rpm>1500&&engine.rpm<=2700);
+  assert.ok(engine.busVoltage>=24,'master supplies battery bus');
+  assert.ok(engine.oilPressure>20,'running engine develops oil pressure');
+  assert.ok(engine.fuelFlow>0);
+});
+
+test('magneto ignition is independent of battery master once the engine is running', () => {
+  const engine=createEngineState();
+  engine.masterOn=true;engine.magnetosOn=true;
+  for(let i=0;i<180;i++) stepEngine(engine,1/120,{throttle:.2,starter:true});
+  engine.masterOn=false;
+  stepEngine(engine,1/120,{throttle:.2,starter:false});
+  assert.equal(engine.running,true);
+  assert.equal(engine.busVoltage,0);
 });
