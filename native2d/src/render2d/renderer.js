@@ -15,7 +15,7 @@ export function createRenderer(canvas) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function drawAircraft(x, y, pitch) {
+  function drawAircraft(x, y, pitch, gearDown = true, gearCompression = 0) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-pitch);
@@ -62,7 +62,7 @@ export function createRenderer(canvas) {
 
     const aircraftX = width * 0.36;
     const aircraftY = horizonY + 36 - (state.altitude - cameraAltitude) * 2.1;
-    drawAircraft(aircraftX, aircraftY, state.pitch);
+    drawAircraft(aircraftX, aircraftY, state.pitch, state.gearDown, state.gearCompression);
     ctx.fillStyle = "rgba(7,17,29,.68)";
     ctx.fillRect(18, 18, 150, 42);
     ctx.fillStyle = "#dcebf4"; ctx.font = "11px ui-monospace, monospace";
