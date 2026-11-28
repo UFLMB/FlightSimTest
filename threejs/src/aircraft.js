@@ -1,60 +1,86 @@
 import * as THREE from 'three';
 
-const paint = (color, roughness=.62, metalness=.08) => new THREE.MeshStandardMaterial({color,roughness,metalness});
-const white=paint('#e9edf0',.38), red=paint('#b83b32',.42), dark=paint('#202a30',.65), glass=new THREE.MeshPhysicalMaterial({color:'#8eb7c8',metalness:.15,roughness:.12,transparent:true,opacity:.48,side:THREE.DoubleSide}), rubber=paint('#171a1c',.9), alloy=paint('#aeb9bd',.32,.72), interior=paint('#242e32',.82);
-function mesh(geometry,material,parent,position=[0,0,0],rotation=[0,0,0]){const o=new THREE.Mesh(geometry,material);o.position.set(...position);o.rotation.set(...rotation);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function box(parent,size,material,pos,rot=[0,0,0]){return mesh(new THREE.BoxGeometry(...size),material,parent,pos,rot)}
-function cylinder(parent,r1,r2,length,material,pos,rot=[0,0,0],segments=20){return mesh(new THREE.CylinderGeometry(r1,r2,length,segments),material,parent,pos,rot)}
-function beam(parent,a,b,r,material){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=mesh(new THREE.CylinderGeometry(r,r,d.length(),10),material,parent,A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
-function wing(parent,span,chord,material,y,z){const g=new THREE.BufferGeometry();const v=[];const ix=[];for(let i=0;i<=12;i++){const t=i/12, x=(t-.5)*span, taper=1-.18*Math.abs(t-.5)*2, c=chord*taper;v.push(x,y,z-c*.48,x,y,z+c*.52)}for(let i=0;i<12;i++){let a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const w=mesh(g,material,parent);w.material.side=THREE.DoubleSide;return w}
-function propeller(parent){const hub=cylinder(parent,.09,.11,.25,alloy,[0,0,-2.95],[Math.PI/2,0,0]);hub.rotation.x=Math.PI/2;const blades=new THREE.Group();blades.position.set(0,0,-3.08);parent.add(blades);for(let i=0;i<2;i++){const b=box(blades,[.105,1.08,.035],dark,[0,.56,0],[0,0,i*Math.PI]);b.position.y=.56;}return blades}
+const mat=(color,roughness=.58,metalness=.06)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const paint=mat('#e9edf0',.34), accent=mat('#b83b32',.42), dark=mat('#20292e',.7), rubber=mat('#171a1c',.92), alloy=mat('#aeb9bd',.28,.72), cabin=mat('#252e32',.82), seat=mat('#4b4941',.88);
+const glass=new THREE.MeshPhysicalMaterial({color:'#8eb7c8',metalness:.08,roughness:.1,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false});
+function add(g,m,p,pos=[0,0,0],rot=[0,0,0]){const o=new THREE.Mesh(g,m);o.position.set(...pos);o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function box(p,size,m,pos,rot=[0,0,0]){return add(new THREE.BoxGeometry(...size),m,p,pos,rot)}
+function beam(p,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const o=add(new THREE.CylinderGeometry(r,r,d.length(),12),m,p,A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o}
+function wheel(p,r,width,pos){const g=new THREE.Group();g.position.set(...pos);p.add(g);add(new THREE.CylinderGeometry(r,r,width,32),rubber,g,[0,0,0],[0,0,Math.PI/2]);add(new THREE.CylinderGeometry(r*.48,r*.48,width*1.04,24),alloy,g,[0,0,0],[0,0,Math.PI/2]);return g}
+function airfoil(p,span,chord,y,z,material,taper=.18){
+ const positions=[],indices=[],spanSteps=28,chordSteps=24,half=(chordSteps+1)*(spanSteps+1);
+ for(let side=0;side<2;side++)for(let i=0;i<=spanSteps;i++){
+  const t=i/spanSteps,eta=(t-.5)*span,localChord=chord*(1-taper*Math.abs(t*2-1)),dihedral=Math.abs(eta)*.025;
+  for(let j=0;j<=chordSteps;j++){
+   const u=j/chordSteps,yt=5*.12*localChord*(.2969*Math.sqrt(Math.max(u,.00001))-.1260*u-.3516*u*u+.2843*u**3-.1015*u**4);
+   const yc=.02*localChord*(u<.4?(2*.4*u-u*u)/(.4*.4):((1-2*.4)+2*.4*u-u*u)/((1-.4)*(1-.4)));
+   positions.push(eta,y+dihedral+yc+(side===0?yt:-yt),z+u*localChord-localChord*.48);
+  }
+ }
+ for(let side=0;side<2;side++)for(let i=0;i<spanSteps;i++)for(let j=0;j<chordSteps;j++){const a=side*half+i*(chordSteps+1)+j,b=a+chordSteps+1,c=a+1,d=b+1;if(side===0)indices.push(a,b,c,c,b,d);else indices.push(a,c,b,c,d,b)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return add(g,material,p);
+}
+function surface(p,size,position,material=paint){const pivot=new THREE.Group();pivot.position.set(...position);p.add(pivot);box(pivot,size,material,[0,0,0]);return pivot}
+function gauge(p,x,y,label){
+ const g=new THREE.Group();g.position.set(x,y,-.79);p.add(g);
+ add(new THREE.CylinderGeometry(.104,.104,.035,40),alloy,g,[0,0,0],[Math.PI/2,0,0]);
+ add(new THREE.CylinderGeometry(.091,.091,.012,40),dark,g,[0,0,.022],[Math.PI/2,0,0]);
+ add(new THREE.CircleGeometry(.084,48),mat('#e4e0d1',.95),g,[0,0,.03]);
+ for(let i=0;i<=10;i++){const a=(-.78+i/10*1.56)*Math.PI,r1=.064,r2=i%2===0?.078:.072;box(g,[.003,r2-r1,.002],dark,[Math.sin(a)*(r1+r2)/2,Math.cos(a)*(r1+r2)/2,.034],[0,0,-a])}
+ box(g,[.004,.058,.004],accent,[0,.025,.041],[0,0,-.12]);
+ add(new THREE.CircleGeometry(.008,16),dark,g,[0,0,.045]);
+ if(typeof document!=='undefined'){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#242a2c';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText(label,64,22);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;add(new THREE.PlaneGeometry(.17,.04),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}),g,[0,-.068,.04])}
+ return g;
+}
+function makePropeller(root){
+ const blades=new THREE.Group();blades.position.set(0,0,-1.92);root.add(blades);
+ add(new THREE.CylinderGeometry(.105,.105,.2,24),alloy,blades,[0,0,0],[Math.PI/2,0,0]);
+ for(let i=0;i<2;i++){box(blades,[.115,1.05,.035],dark,[0,.53,0],[0,0,i*Math.PI]);box(blades,[.105,.18,.04],accent,[0,.91,0],[0,0,i*Math.PI])}
+ return blades;
+}
 export function createAircraft(){
- const root=new THREE.Group();root.name='C172S-inspired original aircraft geometry';
- // Main fuselage: tapered stations create a recognisable high-wing single-engine trainer silhouette.
- const profile=[[.0,.38,.38],[.55,.43,.43],[1.35,.42,.4],[2.15,.36,.34],[2.8,.29,.28],[3.3,.22,.22],[3.65,.16,.17]];
- const verts=[],indices=[];const rings=profile.length,segments=16;
- for(let j=0;j<rings;j++){const [z,rx,ry]=profile[j];for(let i=0;i<segments;i++){const a=i/segments*Math.PI*2;verts.push(Math.cos(a)*rx,Math.sin(a)*ry,z-1.0)}}
- for(let j=0;j<rings-1;j++)for(let i=0;i<segments;i++){const a=j*segments+i,b=j*segments+(i+1)%segments,c=(j+1)*segments+i,d=(j+1)*segments+(i+1)%segments;indices.push(a,b,c,b,d,c)}
- const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));fg.setIndex(indices);fg.computeVertexNormals();mesh(fg,white,root).material.side=THREE.DoubleSide;
- // Nose cowling and spinner.
- cylinder(root,.34,.39,.66,white,[0,0,-1.34],[Math.PI/2,0,0],32);
- const spinner=mesh(new THREE.ConeGeometry(.15,.38,24),alloy,root,[0,0,-1.83],[Math.PI/2,0,0]);
- propeller(root);
- // High wing, struts, flaps and ailerons.
- wing(root,10.9,1.72,white,.78,-.9);
- for(const side of [-1,1]){
-   beam(root,[side*.55,.72,-.95],[side*3.1,-.05,-.78],.035,alloy);
-   box(root,[2.15,.055,.28],red,[side*4.25,.78,-.72]);
-   box(root,[1.55,.045,.24],white,[side*3.25,.77,-.35]);
- }
- // Tailplane and vertical fin.
- wing(root,3.55,.92,white,.15,2.25);
- const fin=mesh(new THREE.BoxGeometry(.12,1.35,.95),white,root,[0,.69,2.35],[.12,0,0]);
- box(root,[.08,.7,.42],red,[0,.93,2.37]);
- // Cabin glazing and roof; separate panes leave a visible cabin structure.
- box(root,[.7,.58,1.0],glass,[0,.47,-.25]);
- for(const s of [-1,1]){beam(root,[s*.37,.12,-.78],[s*.37,.75,.22],.035,white);beam(root,[s*.37,.75,.22],[s*.37,.14,.62],.035,white)}
- box(root,[.78,.09,.72],white,[0,.78,.0]);
- // Cabin seats, panel, yoke and floor visible from cockpit camera.
- box(root,[.7,.12,1.0],interior,[0,-.12,-.05]);
- box(root,[.68,.42,.1],dark,[0,.18,-.72]);
+ const root=new THREE.Group();root.name='Original C172S-inspired aircraft — procedural geometry';
+ const stations=[[0,.37,.37],[.35,.405,.40],[.8,.42,.42],[1.35,.405,.40],[1.9,.36,.35],[2.45,.30,.29],[2.9,.245,.24],[3.3,.19,.19],[3.62,.12,.13]],verts=[],idx=[],n=48;
+ for(const [z,rx,ry] of stations)for(let i=0;i<n;i++){const a=i/n*Math.PI*2;verts.push(Math.cos(a)*rx,Math.sin(a)*ry,z-1.08)}
+ for(let j=0;j<stations.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=(j+1)*n+i,d=(j+1)*n+(i+1)%n;idx.push(a,c,b,b,c,d)}
+ const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));fg.setIndex(idx);fg.computeVertexNormals();add(fg,paint,root).material.side=THREE.DoubleSide;
+ add(new THREE.CylinderGeometry(.36,.405,.7,40),paint,root,[0,0,-1.39],[Math.PI/2,0,0]);
+ add(new THREE.ConeGeometry(.15,.38,32),alloy,root,[0,0,-1.91],[Math.PI/2,0,0]);
+ const propeller=makePropeller(root);
+ for(const s of [-1,1]){beam(root,[s*.29,-.12,-1.0],[s*.38,-.24,-1.18],.025,alloy);beam(root,[s*.38,-.24,-1.18],[s*.4,-.24,-.9],.018,dark)}
+ airfoil(root,10.97,1.72,.79,-.93,paint,.18);
+ const ailerons=[],flaps=[];
  for(const s of [-1,1]){
-   box(root,[.24,.12,.25],interior,[s*.2,.04,-.05]);
-   box(root,[.2,.36,.08],interior,[s*.2,.24,.08]);
-   const yoke=new THREE.Group();yoke.position.set(s*.18,.12,-.62);root.add(yoke);
-   const ring=mesh(new THREE.TorusGeometry(.105,.018,8,24),dark,yoke,[0,0,-.14]);ring.rotation.x=.25;
-   beam(yoke,[0,0,-.02],[0,0,-.2],.018,alloy);
+  beam(root,[s*.52,.73,-.92],[s*3.15,-.02,-.76],.036,alloy);
+  const a=surface(root,[1.55,.055,.25],[s*4.25,.78,-.18]);a.userData.side=s;ailerons.push(a);
+  const f=surface(root,[1.95,.055,.31],[s*1.85,.78,.55]);f.userData.side=s;flaps.push(f);
+  beam(root,[s*3.45,.77,-.30],[s*4.95,.77,-.30],.012,alloy);
+  add(new THREE.SphereGeometry(.055,16,12),mat(s<0?'#d33a32':'#38b96c',.3),root,[s*5.42,.80,-.92]);
  }
- // Main landing gear and nose gear.
+ airfoil(root,3.55,.94,.18,2.38,paint,.2);
+ const elevator=surface(root,[3.0,.045,.27],[0,.18,2.78]);
+ add(new THREE.BoxGeometry(.13,1.28,.93),paint,root,[0,.67,2.48],[.08,0,0]);
+ const rudder=surface(root,[.06,.9,.28],[0,.78,2.86]);
+ box(root,[.08,.72,.08],accent,[0,1.13,2.42]);
+ const windshield=new THREE.BufferGeometry(),wv=[-.32,.38,-.83,.32,.38,-.83,-.29,.78,-.28,.29,.78,-.28];windshield.setAttribute('position',new THREE.Float32BufferAttribute(wv,3));windshield.setIndex([0,1,2,1,3,2]);windshield.computeVertexNormals();add(windshield,glass,root).material.side=THREE.DoubleSide;
  for(const s of [-1,1]){
-   beam(root,[s*.28,-.12,.35],[s*.82,-.67,.42],.045,alloy);
-   cylinder(root,.27,.27,.14,rubber,[s*.82,-.68,.42],[0,Math.PI/2,0],24);
-   cylinder(root,.13,.13,.15,alloy,[s*.82,-.68,.42],[0,Math.PI/2,0],20);
+  box(root,[.018,.34,.66],glass,[s*.365,.48,-.02],[0,0,s*.04]);
+  beam(root,[s*.38,.25,-.4],[s*.38,.76,-.34],.022,paint);beam(root,[s*.38,.76,-.34],[s*.38,.74,.34],.022,paint);beam(root,[s*.38,.74,.34],[s*.38,.25,.34],.022,paint);beam(root,[s*.38,.25,.34],[s*.38,.25,-.4],.022,paint);
  }
- beam(root,[0,-.1,-1.42],[0,-.58,-1.48],.04,alloy);
- cylinder(root,.18,.18,.12,rubber,[0,-.59,-1.5],[0,Math.PI/2,0],20);
- // Red accent stripe down the fuselage sides.
- for(const s of [-1,1])box(root,[.018,.045,2.45],red,[s*.365,.04,.55]);
- root.userData.propeller=propeller;
+ box(root,[.7,.07,.45],paint,[0,.79,.02]);
+ box(root,[.68,.09,1.22],cabin,[0,-.12,-.02]);box(root,[.72,.43,.09],dark,[0,.18,-.77]);
+ const labels=['ASI','AI','ALT','TC','DG','VSI'];for(let i=0;i<6;i++)gauge(root,(i%3-1)*.215,.31-Math.floor(i/3)*.19,labels[i]);
+ for(const s of [-1,1]){
+  box(root,[.23,.12,.28],seat,[s*.19,.02,.08]);box(root,[.23,.34,.09],seat,[s*.19,.22,.21],[-.08,0,0]);box(root,[.018,.24,.018],alloy,[s*.19,.22,.16]);
+  const yoke=new THREE.Group();yoke.position.set(s*.18,.12,-.58);root.add(yoke);beam(yoke,[0,-.03,0],[0,.04,-.17],.018,alloy);const ring=add(new THREE.TorusGeometry(.105,.016,10,32),dark,yoke,[0,.08,-.18]);ring.rotation.x=.12;box(yoke,[.035,.035,.035],alloy,[0,.08,-.18]);
+ }
+ for(let i=0;i<3;i++){beam(root,[-.22+i*.2,-.04,-.57],[-.22+i*.2,.04,-.63],.014,alloy);add(new THREE.SphereGeometry(.035,12,10),i===0?dark:accent,root,[-.22+i*.2,.045,-.63])}
+ const trim=add(new THREE.TorusGeometry(.075,.012,8,24),alloy,root,[.24,-.02,.35]);trim.rotation.x=Math.PI/2;
+ for(const s of [-1,1]){beam(root,[s*.18,-.08,-.48],[s*.18,-.29,-.56],.018,alloy);box(root,[.13,.025,.06],dark,[s*.18,-.29,-.56])}
+ // C172S uses fixed tricycle landing gear.
+ for(const s of [-1,1]){beam(root,[s*.28,-.12,.35],[s*.82,-.67,.42],.05,alloy);wheel(root,.28,.14,[s*.82,-.68,.42])}
+ beam(root,[0,-.1,-1.42],[0,-.58,-1.48],.045,alloy);wheel(root,.18,.12,[0,-.59,-1.5]);
+ for(const s of [-1,1]){box(root,[.012,.045,2.3],accent,[s*.405,.04,.58]);box(root,[.012,.018,.018],alloy,[s*.414,.25,.34])}
+ root.userData={propeller,ailerons,flaps,elevator,rudder};
  return root;
 }
