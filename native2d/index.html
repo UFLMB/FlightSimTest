@@ -2,44 +2,50 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#07111d" />
-    <meta name="description" content="FlightSimTest — 2D side-view flight simulation prototype." />
-    <title>FlightSimTest — 2D Flight Simulator</title>
+    <meta name="description" content="FlightSimTest — interactive Cessna 172S flight simulation." />
+    <title>FlightSimTest — Pilot Flight Deck</title>
   </head>
   <body>
     <main id="app">
       <header class="topbar">
         <a class="brand" href="./" aria-label="FlightSimTest home"><span class="brand-mark">F</span><span>FLIGHTSIM<span class="brand-light">TEST</span></span></a>
-        <div class="phase-label"><span class="status-dot"></span> 2D FLIGHT MODEL · DEVELOPMENT</div>
+        <div class="topbar-right"><span class="aircraft-tag">CESSNA 172S · SKYHAWK SP</span><span class="live-indicator"><i></i> SIMULATION LIVE</span></div>
       </header>
-      <section class="sim-layout" aria-label="Flight simulator">
+      <section class="sim-layout" aria-label="Interactive flight simulator">
         <div class="sim-heading">
-          <div><p class="eyebrow">LONGITUDINAL FLIGHT SIMULATION</p><h1>Side-view flight deck</h1><p class="subheading">A physics-driven 2D foundation for the future 3D simulator.</p></div>
-          <button id="pause-button" class="pause-button" type="button">Pause</button>
+          <div><p class="eyebrow">PILOT FLIGHT DECK <span> / </span> LONGITUDINAL SIMULATION</p><h1>Your aircraft. Your controls.</h1><p class="subheading">Take off, climb, cruise and land. Every aircraft input is yours to command.</p></div>
+          <div class="session-actions"><button id="pause-button" class="button button-primary" type="button">Ⅱ&nbsp; Pause</button><button id="reset-button" class="button button-quiet" type="button">↺&nbsp; Reset</button></div>
         </div>
-        <div class="canvas-frame"><canvas id="flight-canvas" aria-label="Side view of the aircraft in flight"></canvas><div class="canvas-tag">LIVE SIMULATION <span>●</span></div></div>
-        <section class="instrument-grid" aria-label="Flight instruments">
-          <article class="instrument"><span>AIRSPEED</span><strong id="airspeed">0</strong><small>KT</small></article>
+        <section class="visual-panel" aria-label="Live outside view">
+          <div class="visual-topline"><span>OUTSIDE VIEW <b>·</b> SIDE CAMERA</span><span id="view-status">ON RUNWAY</span></div>
+          <div class="canvas-frame"><canvas id="flight-canvas" aria-label="Live side view of the Cessna 172S aircraft"></canvas><div class="canvas-overlay"><span id="ground-distance">DIST&nbsp; 0 M</span><span id="stall-alert" class="stall-alert" hidden>STALL WARNING</span></div><div class="view-crosshair">+</div></div>
+          <div class="visual-bottomline"><span>WIND&nbsp; CALM</span><span>DAYLIGHT&nbsp; · &nbsp;CLEAR</span><span>PHYSICS&nbsp; 120 HZ</span></div>
+        </section>
+        <section class="instrument-grid" aria-label="Live flight instruments">
+          <article class="instrument instrument-primary"><span>AIRSPEED</span><strong id="airspeed">0</strong><small>KT</small><div class="instrument-track"><i id="airspeed-bar"></i></div></article>
           <article class="instrument"><span>ALTITUDE</span><strong id="altitude">0</strong><small>FT</small></article>
           <article class="instrument"><span>VERTICAL SPEED</span><strong id="vertical-speed">0</strong><small>FT/MIN</small></article>
           <article class="instrument"><span>PITCH</span><strong id="pitch">0.0</strong><small>DEG</small></article>
-          <article class="instrument"><span>ENGINE</span><strong id="rpm">700</strong><small>RPM</small></article>
+          <article class="instrument"><span>ENGINE RPM</span><strong id="rpm">700</strong><small>RPM</small></article>
+          <article class="instrument"><span>FLIGHT PHASE</span><strong id="flight-phase" class="phase-value">GROUND</strong><small>STATUS</small></article>
           <article class="instrument"><span>LANDING GEAR</span><strong id="gear-status">DOWN</strong><small id="gear-contact">CONTACT</small></article>
-          <article class="instrument"><span>FLIGHT PHASE</span><strong id="flight-phase">GROUND</strong><small>STATUS</small></article>
         </section>
-        <section class="controls-panel">
-          <div class="panel-title"><div><p class="eyebrow">PILOT INPUT</p><h2>Flight controls</h2></div><span class="control-hint">Keyboard · Touch · Mouse</span></div>
-          <div class="control-row"><label for="throttle">THROTTLE <output id="throttle-value">0%</output></label><input id="throttle" type="range" min="0" max="1" step="0.01" value="0" /></div>
-          <div class="control-row"><label for="elevator">ELEVATOR <output id="elevator-value">0%</output></label><input id="elevator" type="range" min="-1" max="1" step="0.01" value="0" /></div>
-          <div class="control-row"><label for="flaps">WING FLAPS <output id="flaps-value">0°</output></label><input id="flaps" type="range" min="0" max="30" step="1" value="0" /></div>
-          <div class="control-row"><label for="brakes">WHEEL BRAKES <output id="brakes-value">0%</output></label><input id="brakes" type="range" min="0" max="1" step="0.01" value="0" /></div>
-          <div class="control-actions"><button id="gear-button" class="secondary-button" type="button">Landing gear: DOWN</button><button id="reset-button" class="secondary-button" type="button">Reset aircraft</button></div>
-          <p class="help-text">↑ / ↓ elevator · W / S throttle · F flaps · G gear · Space pause · R reset</p>
+        <section class="pilot-panel" aria-label="Pilot controls">
+          <div class="panel-heading"><div><p class="eyebrow">FLIGHT CONTROLS</p><h2>Pilot inputs</h2></div><span class="control-hint">KEYBOARD · MOUSE · TOUCH</span></div>
+          <div class="control-grid">
+            <div class="control-card throttle-card"><label for="throttle"><span>01 / THROTTLE</span><output id="throttle-value">0%</output></label><input id="throttle" type="range" min="0" max="1" step="0.01" value="0" /><div class="range-scale"><span>IDLE</span><span>FULL POWER</span></div></div>
+            <div class="control-card"><label for="elevator"><span>02 / ELEVATOR</span><output id="elevator-value">0%</output></label><input id="elevator" type="range" min="-1" max="1" step="0.01" value="0" /><div class="range-scale"><span>NOSE DOWN</span><span>NOSE UP</span></div></div>
+            <div class="control-card"><label for="flaps"><span>03 / FLAPS</span><output id="flaps-value">0°</output></label><input id="flaps" type="range" min="0" max="30" step="1" value="0" /><div class="range-scale"><span>0°</span><span>10°</span><span>20°</span><span>30°</span></div></div>
+            <div class="control-card"><label for="brakes"><span>04 / WHEEL BRAKES</span><output id="brakes-value">0%</output></label><input id="brakes" type="range" min="0" max="1" step="0.01" value="0" /><div class="range-scale"><span>RELEASE</span><span>MAX</span></div></div>
+          </div>
+          <div class="switch-row"><div class="switch-info"><span class="switch-icon">▱</span><div><b>LANDING GEAR</b><small>Retractable state control · pilot operated</small></div></div><button id="gear-button" class="button button-switch" type="button" aria-pressed="true">GEAR DOWN</button></div>
+          <div class="keyboard-help"><span>QUICK CONTROLS</span><kbd>W</kbd><small>Throttle up</small><kbd>S</kbd><small>Throttle down</small><kbd>↑</kbd><small>Elevator up</small><kbd>↓</kbd><small>Elevator down</small><kbd>F</kbd><small>Flaps</small><kbd>G</kbd><small>Gear</small><kbd>SPACE</kbd><small>Pause</small><kbd>R</kbd><small>Reset</small></div>
         </section>
-        <footer class="footer-note">PROTOTYPE BUILD 0.1 <span>·</span> 2D LONGITUDINAL MODEL <span>·</span> NOT CERTIFIED FOR FLIGHT TRAINING</footer>
+        <footer class="footer-note"><span>FLIGHTSIMTEST</span><span>PROTOTYPE · 2D LONGITUDINAL FLIGHT MODEL</span><span>NOT CERTIFIED FOR FLIGHT TRAINING</span></footer>
       </section>
     </main>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
