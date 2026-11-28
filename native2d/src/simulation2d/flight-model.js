@@ -39,7 +39,9 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   // Smoothly saturating lift curve with a post-stall fall-off.
   const stallAngle = 0.28;
   const linearCL = 5.2 * alpha + 0.75 * flaps;
-  const cl = 1.42 * Math.tanh(linearCL / 1.42) * (Math.abs(alpha) > stallAngle ? 0.78 : 1);
+  const preStallCL = clamp(linearCL, -1.5, 1.5);
+  const stallFactor = Math.max(0.65, 1 - 2.2 * Math.max(0, Math.abs(alpha) - stallAngle));
+  const cl = preStallCL * stallFactor;
   const cd = 0.032 + (cl * cl) / (Math.PI * 0.78 * 5.8) + 0.035 * flaps;
   const lift = qbar * wingArea * cl;
   const drag = qbar * wingArea * cd;
@@ -79,8 +81,8 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
     if (s.vy < 0) s.vy = 0;
     if (s.onGround) {
       s.vy = 0;
-      s.pitchRate *= Math.exp(-3 * dt);
-      s.pitch *= Math.exp(-1.5 * dt);
+      s.pitchRate *= Math.exp(-0.2 * dt);
+      s.pitch *= Math.exp(-0.05 * dt);
     }
     s.onGround = true;
   } else {
