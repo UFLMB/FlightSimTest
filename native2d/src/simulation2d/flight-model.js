@@ -102,8 +102,7 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
       s.gearCompression = compressionTarget +
         (s.gearCompression ?? 0) * Math.exp(-dt * 9);
       s.bellyStrike = false;
-      const rollingResistance = 0.025 + brakes * 0.42;
-      const brakeDelta = Math.min(Math.abs(s.vx), rollingResistance * gravity * dt);
+      const brakeDelta = Math.min(Math.abs(s.vx), brakes * gravity * 0.42 * dt);
       s.vx -= Math.sign(s.vx) * brakeDelta;
       s.pitchRate *= Math.exp(-dt * (0.2 + brakes * 0.5));
       s.pitch *= Math.exp(-dt * 0.05);
