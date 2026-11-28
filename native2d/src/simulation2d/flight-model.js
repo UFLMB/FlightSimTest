@@ -1,4 +1,5 @@
 import { C172S, C172S_SIMULATION_DEFAULTS } from "../aircraft/c172s-config.js";
+import { stepPropulsion } from "../aircraft/propulsion.js";
 
 // SI units throughout. 2D side-view model only: no roll, yaw or lateral dynamics.
 export const FIXED_DT = 1 / 120;
@@ -15,6 +16,7 @@ export function createInitialState() {
     maxTouchdownSinkRate: 0,
     rpm: C172S_SIMULATION_DEFAULTS.initialRpm, onGround: true, simulationTime: 0,
     angleOfAttack: 0, airspeed: 0, stallSeverity: 0,
+    enginePowerW: 0, propulsivePowerW: 0, inducedVelocity: 0,
     stallWarning: false, liftCoefficient: 0, lift: 0,
     drag: 0, thrust: 0, loadFactor: 0
   };
@@ -56,7 +58,8 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   const stallTarget = clamp((alpha - 0.22) / 0.2, 0, 1);
   s.stallSeverity += (stallTarget - (s.stallSeverity ?? 0)) * (1 - Math.exp(-dt / 0.35));
 
-  const thrust = throttle * 2350 * clamp(1 - airspeed / 105, 0.25, 1);
+  const propulsion = stepPropulsion(s.rpm, throttle, airspeed, density, dt);
+  const thrust = propulsion.thrust;
   const thrustX = thrust * Math.cos(s.pitch);
   const thrustY = thrust * Math.sin(s.pitch);
   const liftX = -Math.sin(flightPath) * lift;
@@ -127,8 +130,10 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   s.flaps = flaps;
   s.brakes = brakes;
   s.gearDown = gearDown;
-  const targetRpm = C172S.engine.idleRpmApprox + throttle * (C172S.engine.maxRpm - C172S.engine.idleRpmApprox);
-  s.rpm += (targetRpm - s.rpm) * (1 - Math.exp(-2.8 * dt));
+  s.rpm = propulsion.rpm;
+  s.enginePowerW = propulsion.enginePowerW;
+  s.propulsivePowerW = propulsion.propulsivePowerW;
+  s.inducedVelocity = propulsion.inducedVelocity;
   s.simulationTime += dt;
   s.angleOfAttack = alpha;
   s.airspeed = airspeed;
@@ -140,7 +145,7 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   s.loadFactor = lift / (mass * gravity);
 
   for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm",
-    "angleOfAttack", "airspeed", "stallSeverity", "liftCoefficient", "lift",
+    "angleOfAttack", "airspeed", "stallSeverity", "enginePowerW", "propulsivePowerW", "inducedVelocity", "liftCoefficient", "lift",
     "drag", "thrust", "loadFactor", "gearCompression", "touchdownImpactG",
     "maxTouchdownSinkRate"]) {
     if (!Number.isFinite(s[key])) throw new Error(`Non-finite simulation state: ${key}`);
