@@ -44,6 +44,19 @@ POH performance figures above are stated at 2550 lb, standard atmosphere, level,
 2. **Cessna Model 172S Pilot's Operating Handbook / FAA Approved Airplane Flight Manual, part 172SPHUS05, Revision 5, 19 July 2004**, introductory performance specification and general data. Public duplicate; not current and not an operational substitute.  
    https://united-flight.com/wp-content/uploads/2025/09/N5328Y-POH-Cessna-172S.pdf
 
+## First propulsion-model implementation
+
+The engine/propeller subsystem is now separated into `native2d/src/aircraft/propulsion.js` and integrated into the longitudinal force model.
+
+- Full-throttle static RPM target is centred at 2350 RPM, inside the POH's published 2300–2400 RPM range.
+- RPM target rises with airspeed for the fixed-pitch propeller and is capped at the published 2700 RPM engine limit.
+- Engine shaft power is bounded by the 180 BHP rated-power reference and scaled by throttle, RPM and a simplified density ratio.
+- Propulsive power uses a provisional 0.78 transfer factor.
+- Static thrust uses a 2350 N prototype anchor retained from the previous prototype force scale; it is **not** a published or measured C172S thrust value.
+- At forward speed, thrust is limited by propulsive power divided by true airspeed, with the static thrust limit retained at low speed.
+
+The static RPM band and qualitative response are covered by automated unit tests. This is a first-order fixed-pitch approximation, not an engine/propeller performance-map model. The POH/TCDS do not provide a complete thrust-vs-airspeed map in the cited material, so the 0.78 factor, 65 m/s RPM interpolation scale and 2350 N static-thrust anchor remain provisional. Do not describe the propulsion system as calibrated until it is validated against measured propeller/engine data and the POH performance scenarios.
+
 ## Values that are not yet calibrated
 
 The current prototype's aerodynamic coefficients, thrust-vs-airspeed curve, propeller efficiency, engine spool response, pitch stability derivatives, control effectiveness, ground friction, tyre braking, landing-gear dynamics and fuel consumption remain provisional. Published performance figures are validation targets, not permission to tune by guesswork.
