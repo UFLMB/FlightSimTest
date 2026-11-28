@@ -21,13 +21,13 @@ function airfoil(p,span,chord,y,z,material,taper=.18){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return add(g,material,p);
 }
 function surface(p,size,position,material=paint){const pivot=new THREE.Group();pivot.position.set(...position);p.add(pivot);box(pivot,size,material,[0,0,0]);return pivot}
-function gauge(p,x,y,label){
+function gauge(p,x,y,label,min,max){
  const g=new THREE.Group();g.position.set(x,y,-.79);p.add(g);
  add(new THREE.CylinderGeometry(.104,.104,.035,40),alloy,g,[0,0,0],[Math.PI/2,0,0]);
  add(new THREE.CylinderGeometry(.091,.091,.012,40),dark,g,[0,0,.022],[Math.PI/2,0,0]);
  add(new THREE.CircleGeometry(.084,48),mat('#e4e0d1',.95),g,[0,0,.03]);
  for(let i=0;i<=10;i++){
-  const a=(-.78+i/10*1.56)*Math.PI,r1=.064,r2=i%2===0?.078:.072;
+  const a=THREE.MathUtils.degToRad(-140+i*28),r1=.064,r2=i%2===0?.078:.072;
   box(g,[.003,r2-r1,.002],dark,[Math.sin(a)*(r1+r2)/2,Math.cos(a)*(r1+r2)/2,.034],[0,0,-a]);
  }
  const needle=new THREE.Group();g.add(needle);
@@ -39,7 +39,7 @@ function gauge(p,x,y,label){
   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
   add(new THREE.PlaneGeometry(.17,.04),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}),g,[0,-.068,.04]);
  }
- g.userData.setValue=value=>{needle.rotation.z=THREE.MathUtils.clamp(value,-1,1)*1.18};
+ g.userData.setValue=value=>{const t=THREE.MathUtils.clamp((value-min)/(max-min),0,1);needle.rotation.z=THREE.MathUtils.degToRad(-140+t*280)};
  g.userData.needle=needle;
  return g;
 }
@@ -80,8 +80,8 @@ export function createAircraft(){
  }
  box(root,[.7,.07,1.15],paint,[0,.79,.05]);
  box(root,[.68,.09,1.22],cabin,[0,-.12,-.02]);box(root,[.72,.43,.09],dark,[0,.18,-.77]);
- const labels=['ASI','AI','ALT','TC','DG','VSI'],gauges={},yokes=[];
- for(let i=0;i<6;i++)gauges[labels[i]]=gauge(root,(i%3-1)*.215,.31-Math.floor(i/3)*.19,labels[i]);
+ const labels=[['ASI',0,200],['AI',-60,60],['ALT',0,10000],['TC',-6,6],['DG',0,360],['VSI',-2000,2000]],gauges={},yokes=[];
+ for(let i=0;i<6;i++){const [label,min,max]=labels[i];gauges[label]=gauge(root,(i%3-1)*.215,.31-Math.floor(i/3)*.19,label,min,max)}
  for(const s of [-1,1]){
   box(root,[.23,.12,.28],seat,[s*.19,.02,.08]);box(root,[.23,.34,.09],seat,[s*.19,.22,.21],[-.08,0,0]);box(root,[.018,.24,.018],alloy,[s*.19,.22,.16]);
   const yoke=new THREE.Group();yoke.position.set(s*.18,.12,-.58);root.add(yoke);yokes.push(yoke);beam(yoke,[0,-.03,0],[0,.04,-.17],.018,alloy);const ring=add(new THREE.TorusGeometry(.105,.016,10,32),dark,yoke,[0,.08,-.18]);ring.rotation.x=.12;box(yoke,[.035,.035,.035],alloy,[0,.08,-.18]);
