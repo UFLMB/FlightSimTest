@@ -8,7 +8,11 @@ export function createInitialState() {
     x: 0, altitude: 0, vx: 0, vy: 0,
     pitch: 0, pitchRate: 0,
     throttle: 0, elevator: 0, flaps: 0,
-    rpm: 700, onGround: true, simulationTime: 0
+    rpm: 700, onGround: true, simulationTime: 0,
+    // Derived aerodynamic telemetry; never used as visual-only substitutes.
+    angleOfAttack: 0, airspeed: 0, stallSeverity: 0,
+    stallWarning: false, liftCoefficient: 0, lift: 0,
+    drag: 0, thrust: 0, loadFactor: 0
   };
 }
 
@@ -21,8 +25,10 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   const throttle = clamp(controls.throttle ?? s.throttle, 0, 1);
   const elevator = clamp(controls.elevator ?? s.elevator, -1, 1);
   const flaps = clamp(controls.flaps ?? s.flaps, 0, 1);
-  const windX = environment.windX ?? 0;
-  const windY = environment.windY ?? 0;
+  // Gust components are additive to the steady wind and can be supplied by a
+  // deterministic environment model or a test scenario.
+  const windX = (environment.windX ?? 0) + (environment.gustX ?? 0);
+  const windY = (environment.windY ?? 0) + (environment.gustY ?? 0);
   const density = environment.airDensity ?? 1.225;
   const mass = environment.mass ?? 1043;
   const gravity = 9.80665;
@@ -33,18 +39,27 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   const airVy = s.vy - windY;
   const airspeed = Math.hypot(airVx, airVy);
   const flightPath = airspeed > 0.5 ? Math.atan2(airVy, airVx) : 0;
-  const alpha = clamp(s.pitch - flightPath, -0.55, 0.55);
+  const alpha = clamp(s.pitch - flightPath, -0.55, 0.65);
   const qbar = 0.5 * density * airspeed * airspeed;
 
-  // Smoothly saturating lift curve with a post-stall fall-off.
+  // Approximate C172-class lift curve. Beyond the critical AoA, lift falls
+  // progressively instead of being held at an artificial minimum.
   const stallAngle = 0.28;
   const linearCL = 5.2 * alpha + 0.75 * flaps;
   const preStallCL = clamp(linearCL, -1.5, 1.5);
-  const stallFactor = Math.max(0.65, 1 - 2.2 * Math.max(0, Math.abs(alpha) - stallAngle));
-  const cl = preStallCL * stallFactor;
+  const postStallFactor = alpha > stallAngle
+    ? Math.max(0.25, 1 - 2.8 * (alpha - stallAngle))
+    : 1;
+  const cl = preStallCL * postStallFactor;
   const cd = 0.032 + (cl * cl) / (Math.PI * 0.78 * 5.8) + 0.035 * flaps;
   const lift = qbar * wingArea * cl;
   const drag = qbar * wingArea * cd;
+
+  // Stall severity has a short aerodynamic response lag to avoid an abrupt
+  // binary transition and to make recovery observable in deterministic tests.
+  const stallTarget = clamp((alpha - 0.22) / (0.42 - 0.22), 0, 1);
+  const stallBlend = 1 - Math.exp(-dt / 0.35);
+  s.stallSeverity += (stallTarget - (s.stallSeverity ?? 0)) * stallBlend;
 
   // C172-class propeller approximation; thrust falls with forward airspeed.
   const thrust = throttle * 2350 * clamp(1 - airspeed / 105, 0.25, 1);
@@ -59,8 +74,11 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   let fx = thrustX + liftX + dragX;
   let fy = thrustY + liftY + dragY - mass * gravity;
 
-  // Pitch moment: elevator authority plus aerodynamic pitch-rate damping.
-  const pitchMoment = qbar * wingArea * meanChord * (0.18 * elevator - 0.72 * alpha - 0.55 * s.pitchRate);
+  // Elevator authority, static pitch stability, pitch-rate damping and a
+  // modest nose-down tendency once a positive-AoA stall develops.
+  const stallNoseDown = s.stallSeverity * 0.24;
+  const pitchMoment = qbar * wingArea * meanChord *
+    (0.18 * elevator - 0.72 * alpha - 0.55 * s.pitchRate - stallNoseDown);
   const pitchAcceleration = pitchMoment / 1350;
 
   if (s.onGround && s.altitude <= 0.02) {
@@ -96,7 +114,18 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   s.rpm += (targetRpm - s.rpm) * (1 - Math.exp(-2.8 * dt));
   s.simulationTime += dt;
 
-  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm"]) {
+  s.angleOfAttack = alpha;
+  s.airspeed = airspeed;
+  s.stallWarning = airspeed > 12 && alpha > 0.22;
+  s.liftCoefficient = cl;
+  s.lift = lift;
+  s.drag = drag;
+  s.thrust = thrust;
+  s.loadFactor = lift / (mass * gravity);
+
+  for (const key of ["x", "altitude", "vx", "vy", "pitch", "pitchRate", "rpm",
+    "angleOfAttack", "airspeed", "stallSeverity", "liftCoefficient", "lift",
+    "drag", "thrust", "loadFactor"]) {
     if (!Number.isFinite(s[key])) throw new Error(`Non-finite simulation state: ${key}`);
   }
   return s;
