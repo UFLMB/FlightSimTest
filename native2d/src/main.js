@@ -80,14 +80,15 @@ function interpolateState(a, b, alpha) {
 function frame(now) {
   const elapsed = Math.min((now - lastTime) / 1000, 0.1);
   lastTime = now;
+  let alpha = 1;
   if (!paused) {
     readKeyboard();
-    clock.advance(elapsed, (dt) => {
+    const timing = clock.advance(elapsed, (dt) => {
       previousState = state;
       state = stepFlightModel(state, controls, {}, dt);
     });
+    alpha = timing.alpha;
   }
-  const alpha = paused ? 1 : Math.min(1, (now - lastTime + elapsed * 1000) / (1000 / 120));
   renderer.render(interpolateState(previousState, state, alpha));
   updateInstruments();
   requestAnimationFrame(frame);
