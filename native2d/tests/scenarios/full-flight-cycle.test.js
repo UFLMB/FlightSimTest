@@ -33,23 +33,24 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
     let controls;
 
     if (!airborne) {
-      // Full-power takeoff run and a conservative initial rotation input.
+      // Full-power takeoff run and rotation input.
       controls = { throttle: 1, elevator: 0.5, flaps: 0, brakes: 0, gearDown: true };
     } else if (state.onGround) {
       // After touchdown, idle power and full wheel braking until stopped.
       controls = { throttle: 0, elevator: 0, flaps: 0, brakes: 1, gearDown: true };
     } else if (!cruiseReached || cruiseSteps < 8 / FIXED_DT) {
-      // Capture level flight, then hold a measurable cruise segment.
-      controls = { throttle: 0.62, elevator: clamp(0.32 - state.vy * 0.012, 0.20, 0.42), flaps: 0, brakes: 0, gearDown: true };
+      // Reduce angle of attack after rotation, then hold a stable cruise segment.
+      const elevator = clamp(0.12 - (state.angleOfAttack - 0.12) * 2, -0.2, 0.12);
+      controls = { throttle: 0.62, elevator, flaps: 0, brakes: 0, gearDown: true };
     } else if (state.altitude > 35) {
       descentStarted = true;
       // Reduce power and lower the nose for a stable, shallow descent.
-      controls = { throttle: 0.18, elevator: 0.16, flaps: 0.25, brakes: 0, gearDown: true };
+      controls = { throttle: 0.18, elevator: 0.08, flaps: 0.25, brakes: 0, gearDown: true };
     } else {
       // Final approach and flare: arrest the descent close to the runway.
       controls = {
         throttle: 0.12,
-        elevator: state.altitude > 8 ? 0.22 : 0.38,
+        elevator: state.altitude > 8 ? 0.12 : 0.28,
         flaps: 0.5,
         brakes: 0,
         gearDown: true
