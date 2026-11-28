@@ -40,7 +40,7 @@ function makePropeller(root){
 }
 export function createAircraft(){
  const root=new THREE.Group();root.name='Original C172S-inspired aircraft — procedural geometry';
- const stations=[[0,.37,.37],[.35,.405,.40],[.8,.42,.42],[1.35,.405,.40],[1.9,.36,.35],[2.45,.30,.29],[2.9,.245,.24],[3.3,.19,.19],[3.62,.12,.13]],verts=[],idx=[],n=48;
+ const stations=[[0,.37,.37],[.35,.405,.40],[.8,.42,.42],[1.35,.405,.40],[1.9,.36,.35],[2.55,.30,.29],[3.75,.245,.24],[5.0,.19,.19],[6.0,.12,.13]],verts=[],idx=[],n=48;
  for(const [z,rx,ry] of stations)for(let i=0;i<n;i++){const a=i/n*Math.PI*2;verts.push(Math.cos(a)*rx,Math.sin(a)*ry,z-1.08)}
  for(let j=0;j<stations.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=(j+1)*n+i,d=(j+1)*n+(i+1)%n;idx.push(a,c,b,b,c,d)}
  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));fg.setIndex(idx);fg.computeVertexNormals();add(fg,paint,root).material.side=THREE.DoubleSide;
@@ -53,21 +53,21 @@ export function createAircraft(){
  for(const s of [-1,1]){
   beam(root,[s*.52,.73,-.92],[s*3.15,-.02,-.76],.036,alloy);
   const a=surface(root,[1.55,.055,.25],[s*4.25,.78,-.18]);a.userData.side=s;ailerons.push(a);
-  const f=surface(root,[1.95,.055,.31],[s*1.85,.78,.55]);f.userData.side=s;flaps.push(f);
+  const f=surface(root,[1.95,.055,.31],[s*1.85,.78,-.04]);f.userData.side=s;flaps.push(f);
   beam(root,[s*3.45,.77,-.30],[s*4.95,.77,-.30],.012,alloy);
   add(new THREE.SphereGeometry(.055,16,12),mat(s<0?'#d33a32':'#38b96c',.3),root,[s*5.42,.80,-.92]);
  }
- airfoil(root,3.55,.94,.18,2.38,paint,.2);
- const elevator=surface(root,[3.0,.045,.27],[0,.18,2.78]);
- add(new THREE.BoxGeometry(.13,1.28,.93),paint,root,[0,.67,2.48],[.08,0,0]);
- const rudder=surface(root,[.06,.9,.28],[0,.78,2.86]);
- box(root,[.08,.72,.08],accent,[0,1.13,2.42]);
+ airfoil(root,3.55,.94,.18,4.75,paint,.2);
+ const elevator=surface(root,[3.0,.045,.27],[0,.18,5.15]);
+ add(new THREE.BoxGeometry(.13,1.28,.93),paint,root,[0,.67,4.88],[.08,0,0]);
+ const rudder=surface(root,[.06,.9,.28],[0,.78,5.26]);
+ box(root,[.08,.72,.08],accent,[0,1.13,4.82]);
  const windshield=new THREE.BufferGeometry(),wv=[-.32,.38,-.83,.32,.38,-.83,-.29,.78,-.28,.29,.78,-.28];windshield.setAttribute('position',new THREE.Float32BufferAttribute(wv,3));windshield.setIndex([0,1,2,1,3,2]);windshield.computeVertexNormals();add(windshield,glass,root).material.side=THREE.DoubleSide;
  for(const s of [-1,1]){
-  box(root,[.018,.34,.66],glass,[s*.365,.48,-.02],[0,0,s*.04]);
-  beam(root,[s*.38,.25,-.4],[s*.38,.76,-.34],.022,paint);beam(root,[s*.38,.76,-.34],[s*.38,.74,.34],.022,paint);beam(root,[s*.38,.74,.34],[s*.38,.25,.34],.022,paint);beam(root,[s*.38,.25,.34],[s*.38,.25,-.4],.022,paint);
+  box(root,[.018,.34,1.15],glass,[s*.365,.48,.05],[0,0,s*.04]);
+  beam(root,[s*.38,.25,-.52],[s*.38,.76,-.45],.022,paint);beam(root,[s*.38,.76,-.45],[s*.38,.74,.62],.022,paint);beam(root,[s*.38,.74,.62],[s*.38,.25,.62],.022,paint);beam(root,[s*.38,.25,.62],[s*.38,.25,-.52],.022,paint);
  }
- box(root,[.7,.07,.45],paint,[0,.79,.02]);
+ box(root,[.7,.07,1.15],paint,[0,.79,.05]);
  box(root,[.68,.09,1.22],cabin,[0,-.12,-.02]);box(root,[.72,.43,.09],dark,[0,.18,-.77]);
  const labels=['ASI','AI','ALT','TC','DG','VSI'];for(let i=0;i<6;i++)gauge(root,(i%3-1)*.215,.31-Math.floor(i/3)*.19,labels[i]);
  for(const s of [-1,1]){
@@ -80,7 +80,7 @@ export function createAircraft(){
  // C172S uses fixed tricycle landing gear.
  for(const s of [-1,1]){beam(root,[s*.28,-.12,.35],[s*.82,-.67,.42],.05,alloy);wheel(root,.28,.14,[s*.82,-.68,.42])}
  beam(root,[0,-.1,-1.42],[0,-.58,-1.48],.045,alloy);wheel(root,.18,.12,[0,-.59,-1.5]);
- for(const s of [-1,1]){box(root,[.012,.045,2.3],accent,[s*.405,.04,.58]);box(root,[.012,.018,.018],alloy,[s*.414,.25,.34])}
+ for(const s of [-1,1]){box(root,[.012,.045,2.3],accent,[s*.405,.04,1.1]);box(root,[.012,.018,.018],alloy,[s*.414,.25,1.1])}
  root.userData={propeller,ailerons,flaps,elevator,rudder};
  return root;
 }
