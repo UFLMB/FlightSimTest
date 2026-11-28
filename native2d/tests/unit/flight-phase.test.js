@@ -38,3 +38,38 @@ test("ground movement without a previous airborne phase is not mislabelled as la
     onGround: true, vx: 12, throttle: 0.8
   }, P.GROUND), P.TAKEOFF_ROLL);
 });
+
+test("physics-driven short final transitions through flare, touchdown and rollout", async () => {
+  const { createInitialState, stepFlightModel, FIXED_DT } =
+    await import("../../src/simulation2d/flight-model.js");
+  let state = {
+    ...createInitialState(),
+    altitude: 12,
+    vx: 30,
+    vy: -2,
+    pitch: 0.1,
+    onGround: false,
+    gearDown: true
+  };
+  let phase = classifyFlightPhase(state);
+  assert.equal(phase, P.APPROACH);
+
+  let sawFlare = false;
+  let sawTouchdown = false;
+  let sawRollout = false;
+  for (let i = 0; i < 120 * 8 && !state.onGround; i++) {
+    state = stepFlightModel(state, {
+      throttle: 0, elevator: 0, brakes: 0, gearDown: true
+    }, {}, FIXED_DT);
+    phase = classifyFlightPhase(state, phase);
+    if (phase === P.FLARE) sawFlare = true;
+    if (state.touchdown) sawTouchdown = true;
+    if (state.onGround && phase === P.ROLLOUT) sawRollout = true;
+  }
+
+  assert.equal(state.onGround, true, "aircraft should reach the runway");
+  assert.equal(sawFlare, true, "short final should enter flare");
+  assert.equal(sawTouchdown, true, "ground contact should register touchdown");
+  assert.equal(sawRollout, true, "landing should transition into rollout");
+  assert.equal(state.gearContact, true);
+});
