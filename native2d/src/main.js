@@ -9,6 +9,7 @@ let previousState = state;
 let paused = false;
 let lastTime = performance.now();
 const controls = { throttle: 0, elevator: 0, flaps: 0 };
+const environment = { windX: 0, windY: 0 };
 const byId = (id) => document.getElementById(id);
 const throttleInput = byId("throttle");
 const elevatorInput = byId("elevator");
@@ -61,7 +62,7 @@ function readKeyboard() {
 }
 
 function updateInstruments() {
-  const airspeed = Math.hypot(state.vx, state.vy);
+  const airspeed = Math.hypot(state.vx - environment.windX, state.vy - environment.windY);
   byId("airspeed").textContent = String(Math.round(airspeed * KNOTS_PER_MPS));
   byId("altitude").textContent = String(Math.round(state.altitude * FEET_PER_METRE));
   byId("vertical-speed").textContent = String(Math.round(state.vy * FEET_PER_METRE * 60));
@@ -85,7 +86,7 @@ function frame(now) {
     readKeyboard();
     const timing = clock.advance(elapsed, (dt) => {
       previousState = state;
-      state = stepFlightModel(state, controls, {}, dt);
+      state = stepFlightModel(state, controls, environment, dt);
     });
     alpha = timing.alpha;
   }
