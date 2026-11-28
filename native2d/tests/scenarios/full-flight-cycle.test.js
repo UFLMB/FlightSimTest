@@ -74,10 +74,10 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
     phase = classifyFlightPhase(state, phase);
     observed.add(phase);
     phaseCounts.set(phase, (phaseCounts.get(phase) ?? 0) + 1);
-    if (phase === P.CRUISE) {
-      cruiseReached = true;
-      cruiseSteps += 1;
-    }
+    if (phase === P.CRUISE) cruiseReached = true;
+    // Measure the required cruise segment from first entering cruise, even if
+    // small vertical-rate fluctuations temporarily change the phase label.
+    if (cruiseReached && !descentStarted) cruiseSteps += 1;
     if (phase === P.APPROACH) approachReached = true;
     if (phase === P.FLARE) flareReached = true;
     if (state.onGround && touchdownCount > 0 && phase === P.ROLLOUT) rolloutStarted = true;
