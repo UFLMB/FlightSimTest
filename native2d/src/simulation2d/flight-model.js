@@ -63,6 +63,8 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   const dragY = airspeed > 0.1 ? -(airVy / airspeed) * drag : 0;
   let fx = thrustX + liftX + dragX;
   let fy = thrustY + liftY + dragY - mass * gravity;
+  // Runway reaction force supports the aircraft until lift exceeds weight.
+  if (s.onGround && s.altitude <= 0.02) fy = Math.max(0, fy);
 
   const pitchMoment = qbar * wingArea * meanChord *
     (0.18 * elevator - 0.72 * alpha - 0.55 * s.pitchRate - s.stallSeverity * 0.24);
