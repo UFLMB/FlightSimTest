@@ -29,6 +29,8 @@ export class FlightModel {
     this.airVelocity = new Vector3();
     this.airspeed = 0;
     this.force = new Vector3();
+    this.previousPosition = new Vector3();
+    this.collisionPoint = new Vector3();
     this.orientation = new Quaternion();
     this.deltaRotation = new Quaternion();
     this.euler = new Euler(0, 0, 0, "YXZ");
@@ -173,11 +175,25 @@ export class FlightModel {
       // Nosewheel steering is effective only while rolling on the runway.
       if (Math.abs(this.velocity.z) > 1.5) this.yawRate += input.yaw * 0.18 * h;
     }
+    this.previousPosition.copy(this.position);
     this.position.addScaledVector(this.velocity, h);
 
-    // Swept endpoint collision against finite-world boundaries and static
-    // scenery. The C172 is approximated by its 5.6 m half-span envelope.
-    const collision = collisionAt?.(this.position.x, this.position.y, this.position.z);
+    // Sweep the aircraft reference point along the full movement segment.
+    // collisionAt already expands scenery by the airframe envelope, so a
+    // maximum 1 m sample spacing prevents fast aircraft tunnelling through
+    // thin collision regions without testing every world object globally.
+    const travelDistance = this.previousPosition.distanceTo(this.position);
+    const collisionSteps = Math.max(1, Math.ceil(travelDistance / 1));
+    let collision = null;
+    for (let i = 1; i <= collisionSteps; i++) {
+      const alpha = i / collisionSteps;
+      this.collisionPoint.lerpVectors(this.previousPosition, this.position, alpha);
+      collision = collisionAt?.(this.collisionPoint.x, this.collisionPoint.y, this.collisionPoint.z);
+      if (collision) {
+        this.position.copy(this.collisionPoint);
+        break;
+      }
+    }
     if (collision) {
       this.broken = true;
       this.collisionReason = collision.type || "obstacle";
