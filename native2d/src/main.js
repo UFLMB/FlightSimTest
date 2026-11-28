@@ -16,6 +16,7 @@ const byId = (id) => document.getElementById(id);
 const throttleInput = byId("throttle");
 const elevatorInput = byId("elevator");
 const brakesInput = byId("brakes");
+const flapsInput = byId("flaps");
 
 function setThrottle(value) {
   controls.throttle = Math.max(0, Math.min(1, value));
@@ -26,6 +27,11 @@ function setElevator(value) {
   controls.elevator = Math.max(-1, Math.min(1, value));
   elevatorInput.value = String(controls.elevator);
   byId("elevator-value").textContent = `${Math.round(controls.elevator * 100)}%`;
+}
+function setFlaps(degrees) {
+  controls.flaps = Math.max(0, Math.min(30, degrees)) / 30;
+  flapsInput.value = String(Math.round(controls.flaps * 30));
+  byId("flaps-value").textContent = `${Math.round(controls.flaps * 30)}°`;
 }
 function setBrakes(value) {
   controls.brakes = Math.max(0, Math.min(1, value));
@@ -48,8 +54,8 @@ function reset() {
 throttleInput.addEventListener("input", (event) => setThrottle(Number(event.target.value)));
 elevatorInput.addEventListener("input", (event) => setElevator(Number(event.target.value)));
 brakesInput.addEventListener("input", (event) => setBrakes(Number(event.target.value)));
+flapsInput.addEventListener("input", (event) => setFlaps(Number(event.target.value)));
 byId("gear-button").addEventListener("click", () => setGear(!controls.gearDown));
-byId("takeoff-button").addEventListener("click", () => setThrottle(1));
 byId("reset-button").addEventListener("click", reset);
 byId("pause-button").addEventListener("click", () => {
   paused = !paused;
@@ -66,6 +72,7 @@ window.addEventListener("keydown", (event) => {
   if (event.key === " ") byId("pause-button").click();
   if (event.key.toLowerCase() === "r") reset();
   if (event.key.toLowerCase() === "g") setGear(!controls.gearDown);
+  if (event.key.toLowerCase() === "f") setFlaps((Math.round(controls.flaps * 3) + 1) % 4 * 10);
 });
 window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur", () => keys.clear());
@@ -118,4 +125,5 @@ function frame(now) {
 
 setThrottle(0);
 setElevator(0);
+setFlaps(0);
 requestAnimationFrame(frame);
