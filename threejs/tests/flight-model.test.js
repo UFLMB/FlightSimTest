@@ -55,3 +55,12 @@ test('aircraft model exposes pilot-controlled surfaces and a fixed-gear C172 lay
   assert.ok(aircraft.userData.rudder);
   assert.ok(aircraft.getObjectByProperty('type','Mesh'));
 });
+
+test('C172-inspired airframe retains a high-wing single-engine trainer proportion', () => {
+  const aircraft=createAircraft();
+  aircraft.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(aircraft);
+  const size=bounds.getSize(new THREE.Vector3());
+  assert.ok(size.x>10.5,'wing span should be approximately 10.97 m');
+  assert.ok(size.z>7.5,'overall length should be in the C172 class, not a short toy-like body');
+});
