@@ -1,0 +1,84 @@
+import { createInitialState, stepFlightModel, createSimulationClock, KNOTS_PER_MPS, FEET_PER_METRE } from "./simulation2d/flight-model.js";
+import { createRenderer } from "./render2d/renderer.js";
+import "./style.css";
+
+const renderer = createRenderer(document.querySelector("#flight-canvas"));
+const clock = createSimulationClock();
+let state = createInitialState();
+let paused = false;
+let lastTime = performance.now();
+const controls = { throttle: 0, elevator: 0, flaps: 0 };
+const byId = (id) => document.getElementById(id);
+const throttleInput = byId("throttle");
+const elevatorInput = byId("elevator");
+
+function setThrottle(value) {
+  controls.throttle = Math.max(0, Math.min(1, value));
+  throttleInput.value = String(controls.throttle);
+  byId("throttle-value").textContent = `${Math.round(controls.throttle * 100)}%`;
+}
+function setElevator(value) {
+  controls.elevator = Math.max(-1, Math.min(1, value));
+  elevatorInput.value = String(controls.elevator);
+  byId("elevator-value").textContent = `${Math.round(controls.elevator * 100)}%`;
+}
+function reset() {
+  state = createInitialState();
+  setThrottle(0);
+  setElevator(0);
+  clock.reset();
+}
+
+throttleInput.addEventListener("input", (event) => setThrottle(Number(event.target.value)));
+elevatorInput.addEventListener("input", (event) => setElevator(Number(event.target.value)));
+byId("takeoff-button").addEventListener("click", () => setThrottle(1));
+byId("reset-button").addEventListener("click", reset);
+byId("pause-button").addEventListener("click", () => {
+  paused = !paused;
+  byId("pause-button").textContent = paused ? "Resume" : "Pause";
+  clock.reset();
+  lastTime = performance.now();
+});
+
+const keys = new Set();
+window.addEventListener("keydown", (event) => {
+  if (["ArrowUp", "ArrowDown", " "].includes(event.key)) event.preventDefault();
+  keys.add(event.key.toLowerCase());
+  if (event.repeat) return;
+  if (event.key === " ") byId("pause-button").click();
+  if (event.key.toLowerCase() === "r") reset();
+});
+window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+window.addEventListener("blur", () => keys.clear());
+
+function readKeyboard() {
+  if (keys.has("w")) setThrottle(controls.throttle + 0.006);
+  if (keys.has("s")) setThrottle(controls.throttle - 0.006);
+  if (keys.has("arrowup")) setElevator(controls.elevator + 0.012);
+  if (keys.has("arrowdown")) setElevator(controls.elevator - 0.012);
+}
+
+function updateInstruments() {
+  const airspeed = Math.hypot(state.vx, state.vy);
+  byId("airspeed").textContent = String(Math.round(airspeed * KNOTS_PER_MPS));
+  byId("altitude").textContent = String(Math.round(state.altitude * FEET_PER_METRE));
+  byId("vertical-speed").textContent = String(Math.round(state.vy * FEET_PER_METRE * 60));
+  byId("pitch").textContent = (state.pitch * 180 / Math.PI).toFixed(1);
+  byId("rpm").textContent = String(Math.round(state.rpm));
+}
+
+function frame(now) {
+  const elapsed = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+  if (!paused) {
+    readKeyboard();
+    clock.advance(elapsed, (dt) => { state = stepFlightModel(state, controls, {}, dt); });
+  }
+  renderer.render(state);
+  updateInstruments();
+  requestAnimationFrame(frame);
+}
+
+setThrottle(0);
+setElevator(0);
+requestAnimationFrame(frame);
