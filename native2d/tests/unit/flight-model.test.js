@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, stepFlightModel, createSimulationClock, FIXED_DT } from "../../src/simulation2d/flight-model.js";
+import { C172S } from "../../src/aircraft/c172s-config.js";
 
 test("engine-off initial state remains on the runway", () => {
   let state = createInitialState();
@@ -109,4 +110,13 @@ test("gear-up ground contact reports a belly strike", () => {
   const state = stepFlightModel(descending, { gearDown: false }, {}, FIXED_DT);
   assert.equal(state.bellyStrike, true);
   assert.equal(state.gearContact, false);
+});
+
+test("C172S baseline uses traceable 172S reference values", () => {
+  assert.equal(C172S.identity.model, "Cessna 172S Skyhawk SP");
+  assert.equal(C172S.engine.ratedPowerHp, 180);
+  assert.equal(C172S.engine.maxRpm, 2700);
+  assert.ok(Math.abs(C172S.geometry.wingAreaM2 - 16.16) < 0.01);
+  assert.equal(C172S.limits.neverExceedKias, 163);
+  assert.equal(C172S.referencePerformance.climbRateSeaLevelFpm, 730);
 });
