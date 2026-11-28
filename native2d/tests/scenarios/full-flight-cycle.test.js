@@ -22,6 +22,7 @@ test("complete deterministic flight: takeoff, climb, cruise, descent, landing an
   let stoppedAfterLanding = false;
   let descentStarted = false;
   let cruiseReached = false;
+  let cruiseSteps = 0;
   let approachReached = false;
   let flareReached = false;
 
