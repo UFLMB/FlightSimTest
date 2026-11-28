@@ -1,41 +1,49 @@
-name: Deploy Flight Simulator to GitHub Pages
+name: Deploy Native FlightSimTest to GitHub Pages
+
 on:
   push:
-    branches: ["main"]
-  pull_request:
-    branches: ["main"]
+    branches:
+      - native-rewrite-foundation
+    paths:
+      - "native2d/**"
+      - ".github/workflows/static.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: "pages"
   cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native2d
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Install pinned TurboWarp Packager
-        run: npm install --no-save --no-package-lock @turbowarp/packager@3.14.0
-      - name: Validate original Scratch project structure
-        run: npm run analyze:scratch
-      - name: Build standalone game
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run unit and flight scenario tests
+        run: npm test
+      - name: Build native simulator
         run: npm run build
-      - name: Validate standalone build and source integrity
-        run: npm run test:build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: native2d/dist
+
   deploy:
-    if: github.event_name != 'pull_request'
+    needs: build
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
