@@ -14,7 +14,19 @@ function makeRunway(){
  const slab=new THREE.Mesh(new THREE.BoxGeometry(46,.12,1800),asphalt);slab.position.set(0,-.08,-720);slab.receiveShadow=true;group.add(slab);
  for(const x of [-21.8,21.8]){const line=new THREE.Mesh(new THREE.BoxGeometry(.22,.015,1800),edge);line.position.set(x,-.01,-720);group.add(line)}
  for(let z=90;z>-1500;z-=110){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.1,.018,26),mark);stripe.position.set(0,-.005,z);group.add(stripe)}
- for(const side of [-1,1])for(let x=side*34;x*side<side*340;x+=side*18){const light=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.45,8),material('#d9e8e9',.4));light.position.set(x,.12,-720);group.add(light)}
+ for(const side of [-1,1])for(let i=0;i<18;i++){const x=side*(34+i*18),light=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.45,8),material('#d9e8e9',.4));light.position.set(x,.12,-720);group.add(light)}
+ // Threshold piano-key markings and runway aiming blocks.
+ for(const side of [-1,1]){
+  const z=side>0?145:-1585;
+  for(let i=0;i<8;i++){const bar=new THREE.Mesh(new THREE.BoxGeometry(1.35,.025,18),mark);bar.position.set((i-3.5)*2.5,.005,z);group.add(bar)}
+  for(const x of [-7,7]){const aim=new THREE.Mesh(new THREE.BoxGeometry(1.8,.025,48),mark);aim.position.set(x,.006,z-side*48);group.add(aim)}
+ }
+ // Runway designation numbers are generated locally; no external textures.
+ if(typeof document!=='undefined')for(const [z,label,rot] of [[116,'09',0],[-1556,'27',Math.PI]]){
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle='#f0f0e9';ctx.font='bold 92px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,128,64);
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  const number=new THREE.Mesh(new THREE.PlaneGeometry(13,6.5),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));number.rotation.x=-Math.PI/2;number.rotation.z=rot;number.position.set(0,.012,z);group.add(number);
+ }
  return group;
 }
 function makeWorld(){
@@ -64,8 +76,16 @@ function updateCamera(){
  else{const eye=new THREE.Vector3(0,.52,.22).applyQuaternion(aircraft.quaternion).add(aircraft.position);camera.position.copy(eye);const forward=new THREE.Vector3(0,0,-1).applyQuaternion(aircraft.quaternion);camera.lookAt(eye.add(forward.multiplyScalar(30)))}
 }
 function updateTelemetry(){
- const speed=state.velocity.clone().sub(wind).length()*1.94384,heading=(Math.atan2(-new THREE.Vector3(0,0,-1).applyQuaternion(state.attitude).x,-new THREE.Vector3(0,0,-1).applyQuaternion(state.attitude).z)*180/Math.PI+360)%360;
+ const speed=state.velocity.clone().sub(wind).length()*1.94384,forward=new THREE.Vector3(0,0,-1).applyQuaternion(state.attitude),heading=(Math.atan2(-forward.x,-forward.z)*180/Math.PI+360)%360,euler=new THREE.Euler().setFromQuaternion(state.attitude,'YXZ');
  el('airspeed').textContent=Math.round(speed);el('altitude').textContent=Math.max(0,Math.round(state.position.y*3.28084));el('vertical-speed').textContent=Math.round(state.velocity.y*196.85);el('rpm').textContent=Math.round(state.rpm);el('heading').textContent=String(Math.round(heading)).padStart(3,'0');
+ const gauges=aircraft.userData.gauges;
+ gauges.ASI?.userData.setValue(speed/160*2-1);
+ gauges.AI?.userData.setValue(THREE.MathUtils.clamp(euler.z/1.2,-1,1));
+ gauges.ALT?.userData.setValue(THREE.MathUtils.clamp(state.position.y*3.28084/10000*2-1,-1,1));
+ gauges.TC?.userData.setValue(THREE.MathUtils.clamp(state.angularVelocity.y/1.2,-1,1));
+ gauges.DG?.userData.setValue((heading/180)-1);
+ gauges.VSI?.userData.setValue(THREE.MathUtils.clamp(state.velocity.y*196.85/2000,-1,1));
+ for(const yoke of aircraft.userData.yokes||[]){yoke.rotation.x=-state.controls.pitch*.22;yoke.rotation.z=state.controls.roll*.22}
  el('throttle-readout').textContent=Math.round(state.throttle*100)+'%';el('flaps-readout').textContent=state.flaps+'°';el('gear-readout').textContent='FIXED';el('wind-readout').textContent='045 / 04 KT';el('sim-state').textContent=paused?'PAUSED':state.position.y>1.3?'AIRBORNE':'PARKED';el('camera-label').textContent=externalView?'EXTERNAL VIEW':'COCKPIT VIEW';
 }
 function toggleCamera(){externalView=!externalView;el('camera-toggle').innerHTML=externalView?'COCKPIT VIEW <kbd>V</kbd>':'EXTERNAL VIEW <kbd>V</kbd>'}
