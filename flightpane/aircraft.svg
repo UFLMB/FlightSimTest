@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60" role="img" aria-label="Side-view passenger airplane">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 30.5 C18 26.8 27 25 39 24.7 L129 24.7 C140 24.7 149 27 155 30.5 C149 34 140 36.3 129 36.3 L39 36.3 C27 36 18 34.2 12 30.5Z" fill="#f4f7fa" stroke="#718493" stroke-width="1.1"/>
+    <path d="M19 32.7 L146 32.7 C139 35.1 132 35.6 122 35.6 L39 35.6 C29 35.4 23 34.4 19 32.7Z" fill="#1976b9"/>
+    <path d="M30 25.2 L10 7.5 L23 8.5 L52 25.1Z" fill="#e8eef3" stroke="#718493" stroke-width="1"/>
+    <path d="M30 35.4 L9 48 L23 47 L53 35.5Z" fill="#cbd7df" stroke="#718493" stroke-width="1"/>
+    <path d="M127 25 L139 8 L151 9 L143 27Z" fill="#174e7a" stroke="#718493" stroke-width="1"/>
+    <path d="M129 35.8 L143 35.8 L151 50 L139 50Z" fill="#174e7a" stroke="#718493" stroke-width="1"/>
+    <path d="M76 25.5 L94 8 L107 8 L99 27Z" fill="#c7d4dd" stroke="#718493" stroke-width="1"/>
+    <path d="M78 35.5 L99 35 L109 51 L96 51Z" fill="#aebfca" stroke="#718493" stroke-width="1"/>
+    <path d="M56 35.7 L59 42 L69 42 L72 35.7Z" fill="#566b79"/>
+    <path d="M103 35.7 L106 42 L116 42 L119 35.7Z" fill="#566b79"/>
+    <path d="M15 29.5 L24 27.1 L30 27.1" fill="none" stroke="#d7e3eb" stroke-width="1.2"/>
+    <path d="M145 27.4 L151 29.3 L145 30.2" fill="#213f55"/>
+    <g fill="#274b64" stroke="none">
+      <path d="M37 27.3 L43 27.3 L45 29.6 L37 29.6Z"/>
+      <path d="M49 27.3 L55 27.3 L57 29.6 L49 29.6Z"/>
+      <path d="M61 27.3 L67 27.3 L69 29.6 L61 29.6Z"/>
+      <path d="M73 27.3 L79 27.3 L81 29.6 L73 29.6Z"/>
+      <path d="M85 27.3 L91 27.3 L93 29.6 L85 29.6Z"/>
+      <path d="M97 27.3 L103 27.3 L105 29.6 L97 29.6Z"/>
+      <path d="M109 27.3 L115 27.3 L117 29.6 L109 29.6Z"/>
+    </g>
+    <path d="M64 35.6 L64 44 L68 44 L68 35.6 M111 35.6 L111 44 L115 44 L115 35.6" fill="none" stroke="#334956" stroke-width="1.5"/>
+    <g fill="#263944"><circle cx="66" cy="45" r="2.4"/><circle cx="113" cy="45" r="2.4"/></g>
+    <path d="M150 31 L156 30" stroke="#e9f4fb" stroke-width="1.2"/>
+  </g>
+</svg>
