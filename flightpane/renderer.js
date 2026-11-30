@@ -46,13 +46,16 @@ function makeWing(width, depth, y, z, material) {
   const shape = new THREE.Shape();
   shape.moveTo(-depth * .5, 0);
   shape.lineTo(depth * .5, 0);
-  shape.lineTo(depth * .5 - 8, width);
-  shape.lineTo(-depth * .5 + 13, width * .88);
+  shape.lineTo(depth * .5 + 12, width);
+  shape.lineTo(depth * .5 - 1, width);
+  shape.lineTo(-depth * .5 + 7, 7);
+  shape.lineTo(-depth * .5 + 7, -7);
+  shape.lineTo(depth * .5 - 1, -width);
+  shape.lineTo(depth * .5 + 12, -width);
   shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, { depth: 2.2, bevelEnabled: true, bevelSegments: 2, bevelSize: .7, bevelThickness: .6 });
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.rotation.x = Math.PI / 2;
-  mesh.position.set(0, y, z);
+  mesh.position.set(0, y, z - 1.1);
   return mesh;
 }
 
@@ -80,11 +83,11 @@ function makeAircraft() {
   const fin = new THREE.Mesh(new THREE.ExtrudeGeometry(finShape, { depth: 3, bevelEnabled: true, bevelSize: .6, bevelThickness: .5, bevelSegments: 2 }), wingMat);
   fin.position.set(-53, 3, -1.5); body.add(fin);
 
-  for (const x of [-25, 25]) {
+  for (const y of [-18, 18]) {
     const engine = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.8, 23, 18), darkMat);
-    engine.rotation.z = Math.PI / 2; engine.position.set(x, -13, 0); body.add(engine);
+    engine.rotation.z = Math.PI / 2; engine.position.set(2, y, 0); body.add(engine);
     const intake = new THREE.Mesh(new THREE.CircleGeometry(4.5, 18), glassMat);
-    intake.position.set(x + 11.7, -13, 0); intake.rotation.y = Math.PI / 2; body.add(intake);
+    intake.position.set(13.7, y, 0); intake.rotation.y = Math.PI / 2; body.add(intake);
   }
 
   for (const [x, z] of [[-45, 0], [25, 0], [15, 16], [15, -16]]) {
@@ -171,6 +174,8 @@ function updateAircraft(item, dt) {
     p.rotation.z = Math.sin(item.age * .8) * .025;
     if (item.willLand && t > .57) {
       item.phase = "approach";
+      item.approachStartX = p.position.x;
+      item.approachStartY = p.position.y;
       item.age = 0;
     } else if (t >= 1) {
       removeAircraft(item);
@@ -179,9 +184,8 @@ function updateAircraft(item, dt) {
     const q = Math.min(1, item.age / 5.2);
     const smooth = q * q * (3 - 2 * q);
     const target = taskbarTarget();
-    const x0 = Math.max(100, innerWidth * .82);
-    p.position.x = x0 + (item.landingX - x0) * smooth;
-    p.position.y = item.cruiseY + (target.y + 24 - item.cruiseY) * smooth;
+    p.position.x = item.approachStartX + (item.landingX - item.approachStartX) * smooth;
+    p.position.y = item.approachStartY + (target.y + 24 - item.approachStartY) * smooth;
     p.rotation.z = -.11 * (1 - smooth);
     if (q >= 1) {
       item.phase = "landed";
