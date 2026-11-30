@@ -1,21 +1,9 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage, screen, globalShortcut, ipcMain } = require("electron");
-const path = require("node:path");
-const fs = require("node:fs/promises");
 
 let overlay;
 let tray;
 let paused = false;
 let quitting = false;
-
-ipcMain.handle("flightpane:load-airport-layout", async () => {
-  try {
-    const file = await fs.readFile(path.join(__dirname, "airport-layout.json"), "utf8");
-    const layout = JSON.parse(file);
-    return Array.isArray(layout.objects) ? layout : null;
-  } catch {
-    return null;
-  }
-});
 
 function getTaskbarBounds(display) {
   const b = display.bounds;
@@ -71,7 +59,7 @@ function createOverlay() {
     alwaysOnTop: true,
     show: false,
     webPreferences: {
-      preload: path.join(__dirname, "preload.cjs"),
+      preload: require("node:path").join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
@@ -81,7 +69,7 @@ function createOverlay() {
   overlay.setIgnoreMouseEvents(true, { forward: true });
   overlay.setAlwaysOnTop(true, "screen-saver");
   overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  overlay.loadFile(path.join(__dirname, "index.html"));
+  overlay.loadFile(require("node:path").join(__dirname, "index.html"));
   overlay.once("ready-to-show", () => {
     overlay.show();
     publishDisplayData();
@@ -95,14 +83,19 @@ function createOverlay() {
   overlay.on("closed", () => { overlay = null; });
 }
 
+function togglePause() {
+  paused = !paused;
+  publishDisplayData();
+  if (tray) tray.setContextMenu(buildTrayMenu());
+}
+
 function buildTrayMenu() {
   return Menu.buildFromTemplate([
     { label: "Flightpane", enabled: false },
     { type: "separator" },
     { label: "Leszállás a tálcára", click: () => sendCommand("land") },
-    { label: "Azonnali felszállás", click: () => sendCommand("takeoff") },
     { type: "separator" },
-    { label: paused ? "Effektek folytatása" : "Effektek szüneteltetése", click: () => togglePause() },
+    { label: paused ? "Repülés folytatása" : "Repülés szüneteltetése", click: () => togglePause() },
     { label: "Átfedés megjelenítése", click: () => { if (overlay) overlay.show(); else createOverlay(); } },
     { type: "separator" },
     { label: "Kilépés a Flightpane-ből", click: () => { quitting = true; app.quit(); } }
@@ -114,12 +107,6 @@ function createTray() {
   tray = new Tray(nativeImage.createFromDataURL("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)));
   tray.setToolTip("Flightpane");
   tray.setContextMenu(buildTrayMenu());
-}
-
-function togglePause() {
-  paused = !paused;
-  publishDisplayData();
-  if (tray) tray.setContextMenu(buildTrayMenu());
 }
 
 app.whenReady().then(() => {
