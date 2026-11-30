@@ -86,11 +86,8 @@ function createOverlay() {
   overlay.on("closed", () => { overlay = null; });
 }
 
-function createTray() {
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#102b43"/><path d="M4 18 28 9 19 19 17 28 13 21Z" fill="#eaf7ff"/><path d="m4 18 13 3" stroke="#55c8ff" stroke-width="2"/></svg>';
-  tray = new Tray(nativeImage.createFromDataURL("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)));
-  tray.setToolTip("Flightpane");
-  tray.setContextMenu(Menu.buildFromTemplate([
+function buildTrayMenu() {
+  return Menu.buildFromTemplate([
     { label: "Flightpane", enabled: false },
     { type: "separator" },
     { label: "Leszállás a tálcára", click: () => sendCommand("land") },
@@ -100,13 +97,20 @@ function createTray() {
     { label: "Átfedés megjelenítése", click: () => { if (overlay) overlay.show(); else createOverlay(); } },
     { type: "separator" },
     { label: "Kilépés a Flightpane-ből", click: () => { quitting = true; app.quit(); } }
-  ]));
+  ]);
+}
+
+function createTray() {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#102b43"/><path d="M4 18 28 9 19 19 17 28 13 21Z" fill="#eaf7ff"/><path d="m4 18 13 3" stroke="#55c8ff" stroke-width="2"/></svg>';
+  tray = new Tray(nativeImage.createFromDataURL("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)));
+  tray.setToolTip("Flightpane");
+  tray.setContextMenu(buildTrayMenu());
 }
 
 function togglePause() {
   paused = !paused;
   publishDisplayData();
-  if (tray) createTray();
+  if (tray) tray.setContextMenu(buildTrayMenu());
 }
 
 app.whenReady().then(() => {
