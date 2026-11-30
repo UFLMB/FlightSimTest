@@ -63,7 +63,7 @@ function createOverlay() {
     overlay.show();
     publishDisplayData();
   });
-  overlay.on("closed", () => { overlay = null; });
+  overlay.on("close", (event) => {\n    if (!quitting) { event.preventDefault(); overlay.hide(); }\n  });\n  overlay.on("closed", () => { overlay = null; });
 }
 
 function createTray() {
@@ -74,7 +74,7 @@ function createTray() {
     { label: "Flightpane", enabled: false },
     { type: "separator" },
     { label: "Pause / Resume effects", click: () => togglePause() },
-    { label: "Show overlay", click: () => { if (overlay) overlay.show(); } },
+    { label: "Show overlay", click: () => { if (overlay) overlay.show(); else createOverlay(); } },
     { type: "separator" },
     { label: "Exit Flightpane", click: () => { quitting = true; app.quit(); } }
   ]));
