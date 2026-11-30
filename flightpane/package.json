@@ -2,11 +2,12 @@
   "name": "flightpane",
   "version": "0.4.1",
   "private": true,
-  "description": "A lightweight transparent 2D desktop aviation overlay using the supplied blue Airbus A320 PNG artwork.",
+  "description": "A lightweight transparent 2D desktop aviation overlay with a shared visual airport designer.",
   "main": "main.cjs",
   "scripts": {
     "build:renderer": "esbuild renderer.js --bundle --format=esm --outfile=renderer.bundle.js",
     "start": "npm run build:renderer && electron .",
+    "editor": "node airport-editor-server.cjs",
     "build:win": "npm run build:renderer && electron-builder --win nsis"
   },
   "devDependencies": {
@@ -17,26 +18,21 @@
   "build": {
     "appId": "com.uflmb.flightpane",
     "productName": "Flightpane",
-    "directories": {
-      "output": "release"
-    },
+    "directories": { "output": "release" },
     "compression": "maximum",
-    "electronLanguages": [
-      "en-US",
-      "hu"
-    ],
+    "electronLanguages": ["en-US", "hu"],
     "files": [
       "main.cjs",
       "preload.cjs",
       "index.html",
       "Airbus A320 kék festéssel, átlátszó háttéren.png",
+      "airport-layout.json",
+      "airport-scene.js",
       "renderer.bundle.js",
       "styles.css"
     ],
     "win": {
-      "target": [
-        "nsis"
-      ],
+      "target": ["nsis"],
       "artifactName": "Flightpane-Setup-${version}.${ext}"
     },
     "nsis": {

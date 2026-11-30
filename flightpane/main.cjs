@@ -1,10 +1,21 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage, screen, globalShortcut, ipcMain } = require("electron");
 const path = require("node:path");
+const fs = require("node:fs/promises");
 
 let overlay;
 let tray;
 let paused = false;
 let quitting = false;
+
+ipcMain.handle("flightpane:load-airport-layout", async () => {
+  try {
+    const file = await fs.readFile(path.join(__dirname, "airport-layout.json"), "utf8");
+    const layout = JSON.parse(file);
+    return Array.isArray(layout.objects) ? layout : null;
+  } catch {
+    return null;
+  }
+});
 
 function getTaskbarBounds(display) {
   const b = display.bounds;
@@ -14,7 +25,6 @@ function getTaskbarBounds(display) {
   if (w.y > b.y) return { x: b.x, y: b.y, width: b.width, height: w.y - b.y, edge: "top" };
   if (rightGap > 0) return { x: w.x + w.width, y: b.y, width: rightGap, height: b.height, edge: "right" };
   if (w.x > b.x) return { x: b.x, y: b.y, width: w.x - b.x, height: b.height, edge: "left" };
-  // Windows may report a zero-height work-area gap when the taskbar auto-hides.
   const height = Math.max(1, bottomGap || 48);
   return { x: b.x, y: b.y + b.height - height, width: b.width, height, edge: "bottom" };
 }
@@ -68,7 +78,6 @@ function createOverlay() {
     }
   });
 
-  // The SVG is decorative: the overlay never intercepts normal desktop or taskbar clicks.
   overlay.setIgnoreMouseEvents(true, { forward: true });
   overlay.setAlwaysOnTop(true, "screen-saver");
   overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });

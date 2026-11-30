@@ -6,5 +6,8 @@ contextBridge.exposeInMainWorld("flightpane", {
   },
   onCommand(callback) {
     ipcRenderer.on("flightpane:command", (_event, command) => callback(command));
+  },
+  loadAirportLayout() {
+    return ipcRenderer.invoke("flightpane:load-airport-layout");
   }
 });

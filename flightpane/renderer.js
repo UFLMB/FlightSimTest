@@ -1,5 +1,8 @@
+import { DEFAULT_LAYOUT, mountAirportScene } from "./airport-scene.js";
+
 const plane = document.querySelector("#aircraft");
 const status = document.querySelector("#status");
+const airportHost = document.querySelector("#airport-scene");
 
 const FLIGHT_SPEED = 82;
 const PLANE_WIDTH = 220;
@@ -23,11 +26,48 @@ let landing = { x, y };
 let takeoff = { x, y };
 let currentTilt = 0;
 
+async function initializeAirportScene() {
+  let layout = DEFAULT_LAYOUT;
+  try {
+    const saved = await window.flightpane?.loadAirportLayout?.();
+    if (saved && Array.isArray(saved.objects)) layout = saved;
+  } catch (error) {
+    console.warn("Airport layout fallback:", error);
+  }
+  mountAirportScene(airportHost, layout, {
+    assetPath: "./Airbus A320 kék festéssel, átlátszó háttéren.png"
+  });
+  positionAirportScene(displayData);
+}
+
+function positionAirportScene(data) {
+  if (!airportHost) return;
+  const taskbar = data?.taskbar;
+  const bounds = data?.bounds || { y: 0 };
+  if (!taskbar) {
+    airportHost.style.top = "auto";
+    airportHost.style.bottom = "48px";
+    return;
+  }
+  if (taskbar.edge === "bottom") {
+    airportHost.style.top = "auto";
+    airportHost.style.bottom = `${Math.max(0, taskbar.height)}px`;
+  } else if (taskbar.edge === "top") {
+    airportHost.style.bottom = "auto";
+    airportHost.style.top = `${Math.max(0, taskbar.y - bounds.y + taskbar.height)}px`;
+  } else {
+    airportHost.style.top = "auto";
+    airportHost.style.bottom = "48px";
+  }
+}
+initializeAirportScene();
+
 function resize() {
   if (phase === "cruise") {
     cruiseBaseY = Math.min(window.innerHeight - 90, Math.max(70, cruiseBaseY));
     y = Math.min(window.innerHeight - 60, Math.max(50, y));
   }
+  positionAirportScene(displayData);
 }
 window.addEventListener("resize", resize);
 
@@ -159,6 +199,7 @@ function animate(now) {
 window.flightpane?.onDisplay(data => {
   displayData = data;
   paused = Boolean(data.paused);
+  positionAirportScene(data);
   if (phase === "parked") {
     const point = landingPoint();
     x = point.x;
