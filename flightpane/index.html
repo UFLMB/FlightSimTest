@@ -8,39 +8,13 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <svg id="aircraft" class="aircraft" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180" role="img" aria-label="Airbus A320 side view">
- <defs>
-  <linearGradient id="body" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#f8fafc"/><stop offset=".82" stop-color="#d5dde5"/><stop offset="1" stop-color="#9aa9b6"/></linearGradient>
-  <linearGradient id="wing" x2="0" y2="1"><stop stop-color="#eef3f7"/><stop offset="1" stop-color="#7d8e9d"/></linearGradient>
-  <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#236eb1"/><stop offset="1" stop-color="#092b5d"/></linearGradient>
- </defs>
- <g stroke-linejoin="round" stroke-linecap="round">
-  <path d="M470 77 L527 8 Q536 1 547 8 L522 88Z" fill="url(#blue)" stroke="#526d86" stroke-width="1.5"/>
-  <path d="M489 85 L575 70 L594 78 L528 100Z" fill="url(#wing)" stroke="#687d8f" stroke-width="1.5"/>
-  <path d="M120 88 L242 19 Q251 15 260 22 L220 91 L343 113 L329 121 L174 101Z" fill="url(#wing)" stroke="#667d90" stroke-width="1.5"/>
-  <path d="M55 91 L105 48 L119 51 L91 96 L155 117 L145 122 L72 103Z" fill="#b9c7d2" stroke="#718494" stroke-width="1.5"/>
-  <path d="M20 92 Q32 68 82 66 L510 66 Q556 68 581 87 Q589 93 581 99 Q554 117 510 118 L82 118 Q33 115 20 98 Q17 95 20 92Z" fill="url(#body)" stroke="#65798a" stroke-width="1.7"/>
-  <path d="M28 92 L51 74 L72 73 L62 94 L30 99Z" fill="#243f55" stroke="#7f93a4" stroke-width="1.2"/>
-  <path d="M69 114 L508 114 Q546 113 570 99 Q550 119 508 120 L83 120Z" fill="#d3dce4" opacity=".8"/>
-  <path d="M158 117 L181 135 L205 136 L222 118Z" fill="#9aaab7" stroke="#5d7182" stroke-width="1.2"/>
-  <path d="M270 116 L297 138 L320 139 L336 117Z" fill="#9aaab7" stroke="#5d7182" stroke-width="1.2"/>
-  <path d="M166 105 Q168 89 190 89 L226 94 Q237 100 229 116 L190 123 Q169 121 166 105Z" fill="url(#wing)" stroke="#65798a" stroke-width="1.5"/>
-  <ellipse cx="172" cy="106" rx="6" ry="17" fill="#263c4f"/><ellipse cx="172" cy="106" rx="3" ry="11" fill="#a9b8c5"/>
-  <g fill="#203d55" stroke="#a9bac7" stroke-width="1">
-   <rect x="88" y="78" width="9" height="9" rx="4"/><rect x="105" y="78" width="9" height="9" rx="4"/><rect x="122" y="78" width="9" height="9" rx="4"/><rect x="139" y="78" width="9" height="9" rx="4"/><rect x="156" y="78" width="9" height="9" rx="4"/><rect x="173" y="78" width="9" height="9" rx="4"/><rect x="190" y="78" width="9" height="9" rx="4"/><rect x="207" y="78" width="9" height="9" rx="4"/><rect x="224" y="78" width="9" height="9" rx="4"/><rect x="241" y="78" width="9" height="9" rx="4"/><rect x="258" y="78" width="9" height="9" rx="4"/><rect x="275" y="78" width="9" height="9" rx="4"/><rect x="292" y="78" width="9" height="9" rx="4"/><rect x="309" y="78" width="9" height="9" rx="4"/><rect x="326" y="78" width="9" height="9" rx="4"/><rect x="343" y="78" width="9" height="9" rx="4"/><rect x="360" y="78" width="9" height="9" rx="4"/><rect x="377" y="78" width="9" height="9" rx="4"/><rect x="394" y="78" width="9" height="9" rx="4"/><rect x="411" y="78" width="9" height="9" rx="4"/><rect x="428" y="78" width="9" height="9" rx="4"/><rect x="445" y="78" width="9" height="9" rx="4"/>
-  </g>
-  <g fill="none" stroke="#8799a8" stroke-width="1.5"><rect x="73" y="69" width="17" height="43" rx="3"/><rect x="490" y="69" width="17" height="43" rx="3"/></g>
-  <text x="118" y="105" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#15599c">AIRBUS A320</text>
-  <text x="532" y="54" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#fff">A320</text>
-  <path d="M523 16 L539 13 L532 31 L516 37Z" fill="#6ba6da" opacity=".7"/>
- </g>
- <g id="landing-gear" fill="none" stroke="#334858" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M107 116 L107 145 L101 153 M107 139 L115 153" />
-  <path d="M337 117 L337 145 L325 157 M337 145 L349 157"/>
-  <g class="wheel" stroke="#17232e" stroke-width="5"><circle cx="101" cy="158" r="7" fill="#17232e"/><circle cx="115" cy="158" r="7" fill="#17232e"/><circle cx="325" cy="162" r="9" fill="#17232e"/><circle cx="349" cy="162" r="9" fill="#17232e"/></g>
-  <g stroke="#a9b8c4" stroke-width="1.5"><circle cx="101" cy="158" r="2.5"/><circle cx="115" cy="158" r="2.5"/><circle cx="325" cy="162" r="3"/><circle cx="349" cy="162" r="3"/></g>
- </g>
-</svg>
+  <img
+    id="aircraft"
+    class="aircraft"
+    src="./Airbus A320 kék festéssel, átlátszó háttéren.png"
+    alt="Kék festésű Airbus A320"
+    draggable="false"
+  >
   <div id="status" aria-live="off">FLIGHTPANE · REPÜLÉS</div>
   <script type="module" src="./renderer.bundle.js"></script>
 </body>
