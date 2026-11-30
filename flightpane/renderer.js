@@ -48,7 +48,7 @@ function landingPoint() {
 function render() {
   const facing = direction < 0 ? -1 : 1;
   plane.style.transform =
-    \`translate3d(\${x}px, \${y}px, 0) translate(-50%, -50%) scaleX(\${facing}) rotate(\${currentTilt}deg)\`;
+    "translate3d(" + x + "px, " + y + "px, 0) translate(-50%, -50%) scaleX(" + facing + ") rotate(" + currentTilt + "deg)";
   plane.dataset.phase = phase;
 }
 
