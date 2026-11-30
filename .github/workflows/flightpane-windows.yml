@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - flightpane-a320-landing-gear-045
     paths:
       - "flightpane/**"
       - ".github/workflows/flightpane-windows.yml"
