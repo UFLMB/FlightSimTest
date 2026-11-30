@@ -4,7 +4,7 @@ contextBridge.exposeInMainWorld("flightpane", {
   onDisplay(callback) {
     ipcRenderer.on("flightpane:display", (_event, data) => callback(data));
   },
-  setInputMode(ignoreMouse) {
-    ipcRenderer.send("flightpane:set-input-mode", Boolean(ignoreMouse));
+  onCommand(callback) {
+    ipcRenderer.on("flightpane:command", (_event, command) => callback(command));
   }
 });
