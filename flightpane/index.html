@@ -8,51 +8,120 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="aircraft" aria-label="Kék festésű Airbus A320 futóművel">
+  <div id="aircraft" aria-label="Kék festésű Airbus A320 részletes futóművel">
     <img id="aircraft-image" src="./Airbus A320 kék festéssel, átlátszó háttéren.png" alt="" draggable="false">
     <svg id="landing-gear" viewBox="0 0 112 46" aria-hidden="true">
       <defs>
-        <linearGradient id="strut-metal" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#68717a"/><stop offset=".45" stop-color="#f0f3f5"/><stop offset="1" stop-color="#68717a"/>
+        <linearGradient id="oleo" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#525e68"/>
+          <stop offset=".22" stop-color="#aeb8c0"/>
+          <stop offset=".48" stop-color="#f2f5f7"/>
+          <stop offset=".72" stop-color="#9ca7b0"/>
+          <stop offset="1" stop-color="#46515a"/>
         </linearGradient>
-        <radialGradient id="tire" cx=".35" cy=".28" r=".8">
-          <stop offset="0" stop-color="#4a5056"/><stop offset=".48" stop-color="#171b20"/><stop offset="1" stop-color="#050709"/>
+        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e4e9ed"/>
+          <stop offset=".45" stop-color="#87939d"/>
+          <stop offset="1" stop-color="#39434b"/>
+        </linearGradient>
+        <radialGradient id="rubber" cx=".32" cy=".22" r=".86">
+          <stop offset="0" stop-color="#50575d"/>
+          <stop offset=".35" stop-color="#252a2f"/>
+          <stop offset=".78" stop-color="#0b0e11"/>
+          <stop offset="1" stop-color="#030405"/>
         </radialGradient>
-        <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#f4f6f7"/><stop offset=".55" stop-color="#8f9aa4"/><stop offset="1" stop-color="#4d5963"/>
-        </linearGradient>
+        <radialGradient id="rim" cx=".3" cy=".25" r=".9">
+          <stop offset="0" stop-color="#f4f6f7"/>
+          <stop offset=".4" stop-color="#aab4bc"/>
+          <stop offset=".78" stop-color="#59646d"/>
+          <stop offset="1" stop-color="#252d34"/>
+        </radialGradient>
       </defs>
 
-      <!-- Main landing gear strut -->
+      <!-- Main gear bay and doors -->
+      <path d="M61.7 27.1 Q65.2 25.9 68.6 27.1 L69.1 29.1 61.2 29.1Z"
+            fill="#d9e1e7" stroke="#64717b" stroke-width=".45"/>
+      <path d="M60.9 28.7 59.8 33.2 M69.1 28.7 70.1 32.8"
+            fill="none" stroke="#68747d" stroke-width=".8"/>
+
+      <!-- Main gear oleo, torque links, drag brace and bogie -->
       <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M65.2 28.6 L65.2 38.9 M65.2 33.2 L62.2 39.6 M65.2 38.6 L68.1 40.1" stroke="#303840" stroke-width="2.1"/>
-        <path d="M65.2 28.6 L65.2 38.9 M65.2 33.2 L62.2 39.6" stroke="url(#strut-metal)" stroke-width="1.15"/>
-        <path d="M61.6 39.6 L68.6 39.6" stroke="#424b53" stroke-width="1.2"/>
-        <!-- Nose gear strut -->
-        <path d="M24.1 28.7 L24.1 39.5 M24.1 35.1 L21.9 40.2 M24.1 39.4 L26.3 40.2" stroke="#303840" stroke-width="1.65"/>
-        <path d="M24.1 28.7 L24.1 39.5 M24.1 35.1 L21.9 40.2" stroke="url(#strut-metal)" stroke-width=".95"/>
+        <path d="M65.2 27.7 65.2 38.2" stroke="#303a42" stroke-width="2.7"/>
+        <path d="M65.2 28.2 65.2 37.9" stroke="url(#oleo)" stroke-width="1.55"/>
+        <path d="M64.25 31.7 66.15 31.7 M64.25 33.0 66.15 33.0"
+              stroke="#39434b" stroke-width=".7"/>
+        <path d="M65.2 31.6 61.8 37.5 62.3 39.1"
+              stroke="#35414a" stroke-width="1.05"/>
+        <path d="M65.2 31.6 68.6 37.3 68.1 39.1"
+              stroke="url(#steel)" stroke-width=".9"/>
+        <path d="M65.2 37.6 60.6 39.4 69.4 40.1"
+              stroke="#29333b" stroke-width="1.65"/>
+        <path d="M60.8 39.2 69.2 39.9" stroke="url(#steel)" stroke-width=".72"/>
+        <path d="M62.2 38.9 62.2 41.1 M68.1 39.1 68.1 41.1"
+              stroke="#424d56" stroke-width=".8"/>
+        <path d="M64.5 36.2 65.2 37.6 65.9 36.2"
+              stroke="#d7dfe5" stroke-width=".55"/>
+      </g>
+      <circle cx="65.2" cy="27.8" r="1.05" fill="#64717a" stroke="#e0e6ea" stroke-width=".35"/>
+
+      <!-- Main bogie: two tandem axle tyres, hubs and fasteners -->
+      <g transform="translate(62.1 42.8)">
+        <g class="wheel">
+          <ellipse rx="2.45" ry="2.85" fill="url(#rubber)" stroke="#050709" stroke-width=".5"/>
+          <ellipse rx="1.43" ry="1.78" fill="url(#rim)" stroke="#d6dde2" stroke-width=".35"/>
+          <ellipse rx=".77" ry="1.03" fill="#56616a" stroke="#eef1f3" stroke-width=".28"/>
+          <path d="M-1.08 0H1.08 M0-1.35V1.35" stroke="#e3e8ec" stroke-width=".28"/>
+          <circle cx="-.62" cy="-.72" r=".16" fill="#f7f8f9"/>
+          <circle cx=".62" cy="-.72" r=".16" fill="#f7f8f9"/>
+          <circle cx="-.62" cy=".72" r=".16" fill="#59636c"/>
+          <circle cx=".62" cy=".72" r=".16" fill="#59636c"/>
+        </g>
+      </g>
+      <g transform="translate(68.1 43.1)">
+        <g class="wheel">
+          <ellipse rx="2.45" ry="2.75" fill="url(#rubber)" stroke="#050709" stroke-width=".5"/>
+          <ellipse rx="1.43" ry="1.72" fill="url(#rim)" stroke="#d6dde2" stroke-width=".35"/>
+          <ellipse rx=".77" ry="1.0" fill="#56616a" stroke="#eef1f3" stroke-width=".28"/>
+          <path d="M-1.08 0H1.08 M0-1.3V1.3" stroke="#e3e8ec" stroke-width=".28"/>
+          <circle cx="-.62" cy="-.68" r=".16" fill="#f7f8f9"/>
+          <circle cx=".62" cy="-.68" r=".16" fill="#f7f8f9"/>
+          <circle cx="-.62" cy=".68" r=".16" fill="#59636c"/>
+          <circle cx=".62" cy=".68" r=".16" fill="#59636c"/>
+        </g>
       </g>
 
-      <g transform="translate(62.8 42.4)"><g class="wheel">
-        <circle r="2.55" fill="url(#tire)" stroke="#080a0c" stroke-width=".55"/>
-        <circle r="1.08" fill="url(#hub)" stroke="#d7dce0" stroke-width=".28"/>
-        <path d="M-1.55 0 H1.55 M0 -1.55 V1.55" stroke="#d7dce0" stroke-width=".34"/>
-      </g></g>
-      <g transform="translate(67.2 42.4)"><g class="wheel">
-        <circle r="2.55" fill="url(#tire)" stroke="#080a0c" stroke-width=".55"/>
-        <circle r="1.08" fill="url(#hub)" stroke="#d7dce0" stroke-width=".28"/>
-        <path d="M-1.55 0 H1.55 M0 -1.55 V1.55" stroke="#d7dce0" stroke-width=".34"/>
-      </g></g>
-      <g transform="translate(22.3 42.5)"><g class="wheel">
-        <circle r="2.05" fill="url(#tire)" stroke="#080a0c" stroke-width=".5"/>
-        <circle r=".88" fill="url(#hub)" stroke="#d7dce0" stroke-width=".25"/>
-        <path d="M-1.25 0 H1.25 M0 -1.25 V1.25" stroke="#d7dce0" stroke-width=".3"/>
-      </g></g>
-      <g transform="translate(25.8 42.5)"><g class="wheel">
-        <circle r="2.05" fill="url(#tire)" stroke="#080a0c" stroke-width=".5"/>
-        <circle r=".88" fill="url(#hub)" stroke="#d7dce0" stroke-width=".25"/>
-        <path d="M-1.25 0 H1.25 M0 -1.25 V1.25" stroke="#d7dce0" stroke-width=".3"/>
-      </g></g>
+      <!-- Nose gear doors, twin-wheel fork and oleo -->
+      <path d="M22.5 28.4 25.7 28.4 26.4 31.0 21.9 31.0Z"
+            fill="#dce4e9" stroke="#687680" stroke-width=".42"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24.1 28.9 24.1 39.4" stroke="#303a42" stroke-width="2.1"/>
+        <path d="M24.1 29.2 24.1 39.1" stroke="url(#oleo)" stroke-width="1.15"/>
+        <path d="M23.35 32.2 24.85 32.2 M23.35 33.3 24.85 33.3"
+              stroke="#46515a" stroke-width=".55"/>
+        <path d="M24.1 35.1 21.9 40.1 M24.1 35.1 26.3 40.1"
+              stroke="#3b4650" stroke-width=".9"/>
+        <path d="M21.6 40.0 26.6 40.0" stroke="url(#steel)" stroke-width=".9"/>
+        <path d="M24.1 31.9 22.1 36.8" stroke="#cbd4da" stroke-width=".55"/>
+      </g>
+      <circle cx="24.1" cy="29.1" r=".8" fill="#64717a" stroke="#e5eaee" stroke-width=".3"/>
+
+      <!-- Nose twin tyres, slightly offset to show both tyres in side profile -->
+      <g transform="translate(22.8 42.7)">
+        <g class="wheel">
+          <ellipse rx="1.9" ry="2.25" fill="url(#rubber)" stroke="#050709" stroke-width=".45"/>
+          <ellipse rx="1.08" ry="1.34" fill="url(#rim)" stroke="#d6dde2" stroke-width=".28"/>
+          <ellipse rx=".55" ry=".72" fill="#56616a" stroke="#edf1f3" stroke-width=".22"/>
+          <path d="M-.72 0H.72 M0-.95V.95" stroke="#e3e8ec" stroke-width=".25"/>
+        </g>
+      </g>
+      <g transform="translate(25.2 43.0)">
+        <g class="wheel">
+          <ellipse rx="1.9" ry="2.0" fill="url(#rubber)" stroke="#050709" stroke-width=".45"/>
+          <ellipse rx="1.08" ry="1.2" fill="url(#rim)" stroke="#d6dde2" stroke-width=".28"/>
+          <ellipse rx=".55" ry=".65" fill="#56616a" stroke="#edf1f3" stroke-width=".22"/>
+          <path d="M-.72 0H.72 M0-.9V.9" stroke="#e3e8ec" stroke-width=".25"/>
+        </g>
+      </g>
     </svg>
   </div>
   <script type="module" src="./renderer.bundle.js"></script>
