@@ -47,10 +47,7 @@ function objectMarkup(object, selected, assetPath) {
       <circle cx="7" cy="1" r="1.5" fill="#f3d982"/><circle cx="${w - 7}" cy="1" r="1.5" fill="#f3d982"/>`;
   } else if (object.type === "aircraft") {
     body = `
-      <image href="${esc(assetPath)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>
-      <path d="M${w * .2} ${h * .84} v${Math.max(3, h * .12)} M${w * .78} ${h * .84} v${Math.max(3, h * .12)}" stroke="#242b2f" stroke-width="1.6"/>
-      <circle cx="${w * .2}" cy="${h * .98}" r="1.8" fill="#111820"/>
-      <circle cx="${w * .78}" cy="${h * .98}" r="1.8" fill="#111820"/>`;
+      <image href="${esc(assetPath)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
   } else if (object.type === "runway") {
     const mid = h / 2;
     const edge = Math.max(1, h * .08);

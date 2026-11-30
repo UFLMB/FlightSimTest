@@ -85,10 +85,10 @@ function renderInspector() {
 }
 
 function pointFromEvent(event) {
-  const rect = stageWrap.getBoundingClientRect();
+  const rect = stage.getBoundingClientRect();
   return {
     x: (event.clientX - rect.left) / rect.width * state.layout.width,
-    y: (event.clientY - rect.top) / (rect.width / state.layout.width) / 10
+    y: (event.clientY - rect.top) / rect.height * state.layout.height
   };
 }
 

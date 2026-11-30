@@ -49,3 +49,19 @@ The CI workflow supports Authenticode signing when a trusted Windows code-signin
 Add these as **GitHub Actions repository secrets** (Settings → Secrets and variables → Actions). Never commit the certificate, paste its private key into source files, or send it in chat. The certificate must chain to a trust provider accepted by the target Windows application-control policy; a self-signed certificate generally will not satisfy managed App Control/AppLocker policies.
 
 Without both secrets, CI deliberately produces an unsigned development installer. With both secrets, CI signs the Windows application during packaging and verifies the installer signature with Windows Authenticode before uploading it. A valid signature identifies the publisher but does not guarantee SmartScreen reputation or override an organization's application-control policy. For a managed device, the administrator may still need to approve the publisher/certificate under the applicable policy.
+
+
+## Airport Designer (new)
+
+Run the separate browser-based WYSIWYG editor from this folder:
+
+```powershell
+cd flightpane
+npm run editor
+```
+
+The launcher opens `http://127.0.0.1:4173/airport-editor.html`. The editor uses the same `airport-scene.js` SVG renderer as the Electron overlay. Drag objects on the canvas, resize with the lower-right handle, or enter exact pixel values in the inspector. Use **Exportálás JSON-ként** to download `airport-layout.json`.
+
+To apply a design to the Windows app, replace `flightpane/airport-layout.json` with the exported file, then run `npm start` or build the installer. The Electron overlay reads that exact layout file and renders it with the same shared renderer. The editor's browser draft is saved locally until you export it.
+
+The starter layout is intentionally only a first editable draft. The user should refine object scale, spacing and the thin 2D side-view composition in the visual editor before treating the airport layout as final.
