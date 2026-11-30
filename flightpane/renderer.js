@@ -2,8 +2,8 @@ const plane = document.querySelector("#aircraft");
 const status = document.querySelector("#status");
 
 const FLIGHT_SPEED = 82;
-const PLANE_WIDTH = 112;
-const PLANE_HEIGHT = 42;
+const PLANE_WIDTH = 220;
+const PLANE_HEIGHT = 66;
 const LANDING_DURATION = 7.5;
 const PARK_DURATION = 30;
 const TAKEOFF_DURATION = 3.8;
@@ -50,15 +50,15 @@ function landingPoint() {
   const t = taskbarRect();
   const edge = t.edge;
   if (edge === "bottom") {
-    return { x: t.x + t.width * 0.5, y: t.y - PLANE_HEIGHT * 0.29 };
+    return { x: t.x + t.width * 0.5, y: t.y - PLANE_HEIGHT * 0.5 };
   }
   if (edge === "top") {
-    return { x: t.x + t.width * 0.5, y: t.y + t.height + PLANE_HEIGHT * 0.35 };
+    return { x: t.x + t.width * 0.5, y: t.y + t.height + PLANE_HEIGHT * 0.5 };
   }
   if (edge === "left") {
-    return { x: t.x + t.width + PLANE_WIDTH * 0.35, y: t.y + t.height * 0.5 };
+    return { x: t.x + t.width + PLANE_WIDTH * 0.5, y: t.y + t.height * 0.5 };
   }
-  return { x: t.x - PLANE_WIDTH * 0.35, y: t.y + t.height * 0.5 };
+  return { x: t.x - PLANE_WIDTH * 0.5, y: t.y + t.height * 0.5 };
 }
 
 function render() {
@@ -73,6 +73,7 @@ function render() {
 function beginLanding() {
   if (phase !== "cruise") return;
   phase = "approach";
+  document.body.classList.add("gear-down", "wheels-spinning");
   phaseTime = 0;
   start = { x, y };
   landing = landingPoint();
@@ -88,6 +89,7 @@ function handleCommand(command) {
   if (command === "land") beginLanding();
   if (command === "takeoff" && phase === "parked") {
     phase = "takeoff";
+    document.body.classList.add("wheels-spinning", "gear-down");
     phaseTime = 0;
     takeoff = { x, y };
   }
@@ -132,6 +134,7 @@ function update(dt) {
     currentTilt = lerp(-direction * 4, 0, e);
     if (t >= 1) {
       phase = "parked";
+      document.body.classList.remove("wheels-spinning");
       phaseTime = 0;
       x = landing.x;
       y = landing.y;
@@ -145,11 +148,13 @@ function update(dt) {
     currentTilt = 0;
     if (phaseTime >= PARK_DURATION) {
       phase = "takeoff";
+      document.body.classList.add("wheels-spinning", "gear-down");
       phaseTime = 0;
       takeoff = { x, y };
       direction = x < window.innerWidth * 0.5 ? 1 : -1;
     }
   } else if (phase === "takeoff") {
+    if (phaseTime > 1.15) document.body.classList.remove("gear-down", "wheels-spinning");
     const t = Math.min(1, phaseTime / TAKEOFF_DURATION);
     const e = smoothstep(t);
     x = takeoff.x + direction * 190 * e;
@@ -157,6 +162,7 @@ function update(dt) {
     currentTilt = -direction * 5 * (1 - e);
     if (t >= 1) {
       phase = "cruise";
+      document.body.classList.remove("gear-down", "wheels-spinning");
       phaseTime = 0;
       cruiseBaseY = Math.max(75, Math.min(window.innerHeight - 85, y));
       flightTime = 0;
