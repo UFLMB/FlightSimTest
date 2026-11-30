@@ -6,15 +6,23 @@ body { pointer-events: none; }
   position: fixed;
   left: 0;
   top: 0;
-  width: 112px;
-  height: 42px;
-  object-fit: contain;
+  width: 220px;
+  height: 66px;
+  overflow: visible;
   pointer-events: none;
   user-select: none;
-  -webkit-user-drag: none;
-  filter: drop-shadow(0 2px 2px rgba(0,0,0,.22));
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.24));
   will-change: transform;
 }
+#landing-gear {
+  opacity: 0;
+  transform: translateY(-13px);
+  transition: opacity .32s ease, transform .75s cubic-bezier(.2,.8,.2,1);
+}
+body.gear-down #landing-gear { opacity: 1; transform: translateY(0); }
+#landing-gear .wheel { transform-box: fill-box; transform-origin: center; }
+body.wheels-spinning #landing-gear .wheel { animation: wheel-spin .22s linear infinite; }
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
 #status {
   position: fixed;
   left: 18px;
