@@ -63,7 +63,13 @@ function createOverlay() {
     overlay.show();
     publishDisplayData();
   });
-  overlay.on("close", (event) => {\n    if (!quitting) { event.preventDefault(); overlay.hide(); }\n  });\n  overlay.on("closed", () => { overlay = null; });
+  overlay.on("close", (event) => {
+    if (!quitting) {
+      event.preventDefault();
+      overlay.hide();
+    }
+  });
+  overlay.on("closed", () => { overlay = null; });
 }
 
 function createTray() {
@@ -99,6 +105,6 @@ app.on("before-quit", () => {
   quitting = true;
   globalShortcut.unregisterAll();
 });
-app.on("window-all-closed", (event) => {
-  if (!quitting) event.preventDefault();
+app.on("window-all-closed", () => {
+  // Keep the tray resident; the overlay is intentionally not a conventional app window.
 });
