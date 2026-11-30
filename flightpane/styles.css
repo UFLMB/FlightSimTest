@@ -2,12 +2,20 @@
 * { box-sizing: border-box; }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
 body { pointer-events: none; }
-#flight-scene { display: block; width: 100%; height: 100%; background: transparent; }
+#flight-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+}
 #status {
   position: fixed; left: 18px; top: 16px; color: rgba(215,239,255,.55);
   font-size: 10px; font-weight: 700; letter-spacing: .19em;
-  text-shadow: 0 1px 5px rgba(0,0,0,.4); opacity: .0;
+  text-shadow: 0 1px 5px rgba(0,0,0,.4); opacity: 0;
   transition: opacity .3s ease;
+  pointer-events: none;
 }
 #status span { margin-left: 9px; font-weight: 400; opacity: .7; }
 body.show-status #status { opacity: .8; }
