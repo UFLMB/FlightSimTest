@@ -20,6 +20,8 @@
     "directories": {
       "output": "release"
     },
+    "compression": "maximum",
+    "electronLanguages": ["en-US", "hu"],
     "files": [
       "main.cjs",
       "preload.cjs",
@@ -29,9 +31,7 @@
       "styles.css"
     ],
     "win": {
-      "target": [
-        "nsis"
-      ],
+      "target": ["nsis"],
       "artifactName": "Flightpane-Setup-${version}.${ext}"
     },
     "nsis": {
