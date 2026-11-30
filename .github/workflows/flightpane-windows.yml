@@ -1,0 +1,44 @@
+name: Build Flightpane Windows installer
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "flightpane/**"
+      - ".github/workflows/flightpane-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: flightpane
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: flightpane/package-lock.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows installer
+        run: npm run build:win
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flightpane-Windows-Installer
+          path: flightpane/release/*.exe
+          if-no-files-found: error
+          retention-days: 14
