@@ -50,7 +50,7 @@ function landingPoint() {
   const t = taskbarRect();
   const edge = t.edge;
   if (edge === "bottom") {
-    return { x: t.x + t.width * 0.5, y: t.y - PLANE_HEIGHT * 0.35 };
+    return { x: t.x + t.width * 0.5, y: t.y - PLANE_HEIGHT * 0.29 };
   }
   if (edge === "top") {
     return { x: t.x + t.width * 0.5, y: t.y + t.height + PLANE_HEIGHT * 0.35 };
@@ -76,6 +76,8 @@ function beginLanding() {
   phaseTime = 0;
   start = { x, y };
   landing = landingPoint();
+  // Turn toward the taskbar before beginning the descent.
+  direction = landing.x >= x ? 1 : -1;
   // Approach from above the taskbar, then level out with the landing gear on its edge.
   if (taskbarRect().edge === "bottom") {
     landing.y = Math.min(window.innerHeight - PLANE_HEIGHT * 0.4, landing.y);
