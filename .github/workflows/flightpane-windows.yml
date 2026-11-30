@@ -1,6 +1,12 @@
 name: Build Flightpane Windows installer
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "flightpane/**"
+      - ".github/workflows/flightpane-windows.yml"
   push:
     branches:
       - main
