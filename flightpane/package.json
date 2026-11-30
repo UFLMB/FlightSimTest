@@ -1,6 +1,6 @@
 {
   "name": "flightpane",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "A lightweight transparent 2D desktop aviation overlay using a standalone SVG aircraft.",
   "main": "main.cjs",
@@ -21,7 +21,10 @@
       "output": "release"
     },
     "compression": "maximum",
-    "electronLanguages": ["en-US", "hu"],
+    "electronLanguages": [
+      "en-US",
+      "hu"
+    ],
     "files": [
       "main.cjs",
       "preload.cjs",
@@ -31,7 +34,9 @@
       "styles.css"
     ],
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "artifactName": "Flightpane-Setup-${version}.${ext}"
     },
     "nsis": {
