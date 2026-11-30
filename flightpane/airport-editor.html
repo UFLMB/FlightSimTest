@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Flightpane Airport Designer</title>
+  <link rel="stylesheet" href="./airport-editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">F</span><div><strong>FLIGHTPANE</strong><small>Airport Designer</small></div></div>
+    <div class="top-actions">
+      <button id="undo" class="icon-button" title="Visszavonás" aria-label="Visszavonás">↶</button>
+      <button id="redo" class="icon-button" title="Újra" aria-label="Újra">↷</button>
+      <span class="top-divider"></span>
+      <button id="preview" class="secondary-button">Előnézet</button>
+      <button id="import" class="secondary-button">Betöltés</button>
+      <button id="export" class="primary-button">Exportálás JSON-ként</button>
+      <input id="file-input" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="left-panel panel">
+      <div class="panel-heading">Objektumok</div>
+      <p class="hint">Válassz elemet a hozzáadáshoz.</p>
+      <button class="add-object" data-add="tower"><span class="object-icon">▥</span><span><b>Irányítótorony</b><small>Oldalnézeti torony</small></span><span class="plus">+</span></button>
+      <button class="add-object" data-add="apron"><span class="object-icon">▰</span><span><b>Apron</b><small>Állóhely és gurulóvonal</small></span><span class="plus">+</span></button>
+      <button class="add-object" data-add="aircraft"><span class="object-icon">✈</span><span><b>Airbus A320</b><small>Megadott PNG-eszköz</small></span><span class="plus">+</span></button>
+      <button class="add-object" data-add="runway"><span class="object-icon">▬</span><span><b>Futópálya</b><small>Vékony oldalnézeti sáv</small></span><span class="plus">+</span></button>
+      <div class="panel-separator"></div>
+      <div class="panel-heading">Rétegek</div>
+      <div id="layers" class="layers"></div>
+      <div class="panel-footer">
+        <label class="check-row"><input id="grid" type="checkbox" checked> Rács és illesztés</label>
+        <label class="check-row"><input id="snap" type="checkbox" checked> 5 px-es igazítás</label>
+      </div>
+    </aside>
+
+    <section class="center-panel">
+      <div class="canvas-toolbar">
+        <div><strong>Repülőtér vászon</strong><span id="selection-label">Nincs kijelölés</span></div>
+        <div class="zoom-tools"><button id="zoom-out" class="icon-button">−</button><span id="zoom-value">100%</span><button id="zoom-in" class="icon-button">+</button></div>
+      </div>
+      <div class="canvas-scroll">
+        <div id="stage-wrap" class="stage-wrap">
+          <div class="stage-label">TÁLCA FELETTI NÉZET · 2D OLDALNÉZET</div>
+          <div id="stage" class="stage"></div>
+          <div class="taskbar-guide"><span>WINDOWS TÁLCA FELSŐ ÉLE</span></div>
+        </div>
+      </div>
+      <div class="canvas-footer"><span id="status">A módosítások automatikusan mentődnek a böngésző piszkozatába.</span><span>Vászon: 1200 × 120 px</span></div>
+    </section>
+
+    <aside class="right-panel panel">
+      <div class="panel-heading">Tulajdonságok</div>
+      <div id="empty-inspector" class="empty-inspector"><span>⌖</span><b>Válassz ki egy objektumot</b><small>A vásznon kattintva vagy a rétegek listájából.</small></div>
+      <div id="inspector" hidden>
+        <label class="field-label">Objektum neve<input id="prop-name" type="text"></label>
+        <div class="field-grid">
+          <label class="field-label">X pozíció<input id="prop-x" type="number" step="1"></label>
+          <label class="field-label">Y pozíció<input id="prop-y" type="number" step="1"></label>
+          <label class="field-label">Szélesség<input id="prop-width" type="number" min="1" step="1"></label>
+          <label class="field-label">Magasság<input id="prop-height" type="number" min="1" step="1"></label>
+        </div>
+        <label class="field-label">Forgatás <span id="rotation-value">0°</span><input id="prop-rotation" type="range" min="-180" max="180" step="1"></label>
+        <label class="check-row visibility-row"><input id="prop-visible" type="checkbox" checked> Látható</label>
+        <div class="panel-separator"></div>
+        <div class="panel-heading">Rétegsorrend</div>
+        <div class="stack-actions"><button id="send-back" class="secondary-button">Hátrébb</button><button id="bring-front" class="secondary-button">Előrébb</button></div>
+        <button id="delete-object" class="danger-button">Objektum törlése</button>
+      </div>
+      <div class="inspector-note">A méretek és pozíciók pixelben értendők. Az A320 képarányát az előnézet megőrzi.</div>
+    </aside>
+  </main>
+  <script type="module" src="./airport-editor.js"></script>
+</body>
+</html>

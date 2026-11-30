@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "width": 1200,
+  "height": 120,
+  "objects": [
+    { "id": "tower-1", "type": "tower", "name": "Irányítótorony", "x": 18, "y": 17, "width": 58, "height": 82, "rotation": 0, "visible": true },
+    { "id": "apron-1", "type": "apron", "name": "Apron", "x": 86, "y": 91, "width": 265, "height": 13, "rotation": 0, "visible": true },
+    { "id": "aircraft-1", "type": "aircraft", "name": "Airbus A320", "x": 145, "y": 42, "width": 160, "height": 59, "rotation": 0, "visible": true },
+    { "id": "runway-1", "type": "runway", "name": "Futópálya", "x": 360, "y": 91, "width": 820, "height": 13, "rotation": 0, "visible": true }
+  ]
+}
