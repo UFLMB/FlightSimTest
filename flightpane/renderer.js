@@ -1,7 +1,7 @@
 const plane = document.querySelector("#aircraft");
 
-const PLANE_WIDTH = 112;
 const PLANE_HEIGHT = 46;
+const GEAR_CONTACT_OFFSET = 21.95;
 let displayData = null;
 let hasLanded = false;
 
@@ -38,24 +38,25 @@ function positionOnTaskbar(animate = false) {
 
   if (taskbar.edge === "top") {
     x = taskbar.x + taskbar.width / 2;
-    y = taskbar.y + taskbar.height + PLANE_HEIGHT / 2;
+    y = taskbar.y + taskbar.height + GEAR_CONTACT_OFFSET;
     rotation = 180;
-    approachX = 230;
+    approachX = -230;
+    approachY = 82;
   } else if (taskbar.edge === "left") {
-    x = taskbar.x + taskbar.width + PLANE_HEIGHT / 2;
+    x = taskbar.x + taskbar.width + GEAR_CONTACT_OFFSET;
     y = taskbar.y + taskbar.height / 2;
     rotation = -90;
     approachX = 0;
     approachY = -230;
   } else if (taskbar.edge === "right") {
-    x = taskbar.x - PLANE_HEIGHT / 2;
+    x = taskbar.x - GEAR_CONTACT_OFFSET;
     y = taskbar.y + taskbar.height / 2;
     rotation = 90;
     approachX = 0;
-    approachY = -230;
+    approachY = 230;
   } else {
     x = taskbar.x + taskbar.width / 2;
-    y = taskbar.y - PLANE_HEIGHT / 2;
+    y = taskbar.y - GEAR_CONTACT_OFFSET;
   }
 
   plane.style.setProperty("--target-x", x + "px");
