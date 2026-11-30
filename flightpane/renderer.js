@@ -3,7 +3,7 @@ const status = document.querySelector("#status");
 
 const FLIGHT_SPEED = 82;
 const PLANE_WIDTH = 220;
-const PLANE_HEIGHT = 66;
+const PLANE_HEIGHT = 74;
 const LANDING_DURATION = 7.5;
 const PARK_DURATION = 30;
 const TAKEOFF_DURATION = 3.8;
@@ -48,17 +48,10 @@ function taskbarRect() {
 
 function landingPoint() {
   const t = taskbarRect();
-  const edge = t.edge;
-  if (edge === "bottom") {
-    return { x: t.x + t.width * 0.5, y: t.y - PLANE_HEIGHT * 0.5 };
-  }
-  if (edge === "top") {
-    return { x: t.x + t.width * 0.5, y: t.y + t.height + PLANE_HEIGHT * 0.5 };
-  }
-  if (edge === "left") {
-    return { x: t.x + t.width + PLANE_WIDTH * 0.5, y: t.y + t.height * 0.5 };
-  }
-  return { x: t.x - PLANE_WIDTH * 0.5, y: t.y + t.height * 0.5 };
+  if (t.edge === "bottom") return { x: t.x + t.width * 0.5, y: t.y - PLANE_HEIGHT * 0.42 };
+  if (t.edge === "top") return { x: t.x + t.width * 0.5, y: t.y + t.height + PLANE_HEIGHT * 0.42 };
+  if (t.edge === "left") return { x: t.x + t.width + PLANE_WIDTH * 0.42, y: t.y + t.height * 0.5 };
+  return { x: t.x - PLANE_WIDTH * 0.42, y: t.y + t.height * 0.5 };
 }
 
 function render() {
@@ -73,35 +66,24 @@ function render() {
 function beginLanding() {
   if (phase !== "cruise") return;
   phase = "approach";
-  document.body.classList.add("gear-down", "wheels-spinning");
   phaseTime = 0;
   start = { x, y };
   landing = landingPoint();
-  // Turn toward the taskbar before beginning the descent.
   direction = landing.x >= x ? 1 : -1;
-  // Approach from above the taskbar, then level out with the landing gear on its edge.
-  if (taskbarRect().edge === "bottom") {
-    landing.y = Math.min(window.innerHeight - PLANE_HEIGHT * 0.4, landing.y);
-  }
 }
 
 function handleCommand(command) {
   if (command === "land") beginLanding();
   if (command === "takeoff" && phase === "parked") {
     phase = "takeoff";
-    document.body.classList.add("wheels-spinning", "gear-down");
     phaseTime = 0;
     takeoff = { x, y };
   }
 }
 window.flightpane?.onCommand(handleCommand);
 
-function smoothstep(t) {
-  return t * t * (3 - 2 * t);
-}
-function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
+function smoothstep(t) { return t * t * (3 - 2 * t); }
+function lerp(a, b, t) { return a + (b - a) * t; }
 
 function update(dt) {
   if (phase === "cruise") {
@@ -134,27 +116,23 @@ function update(dt) {
     currentTilt = lerp(-direction * 4, 0, e);
     if (t >= 1) {
       phase = "parked";
-      document.body.classList.remove("wheels-spinning");
       phaseTime = 0;
       x = landing.x;
       y = landing.y;
       currentTilt = 0;
     }
   } else if (phase === "parked") {
-    // Stay exactly in place on the detected taskbar for a full 30 seconds.
     const point = landingPoint();
     x = point.x;
     y = point.y;
     currentTilt = 0;
     if (phaseTime >= PARK_DURATION) {
       phase = "takeoff";
-      document.body.classList.add("wheels-spinning", "gear-down");
       phaseTime = 0;
       takeoff = { x, y };
       direction = x < window.innerWidth * 0.5 ? 1 : -1;
     }
   } else if (phase === "takeoff") {
-    if (phaseTime > 1.15) document.body.classList.remove("gear-down", "wheels-spinning");
     const t = Math.min(1, phaseTime / TAKEOFF_DURATION);
     const e = smoothstep(t);
     x = takeoff.x + direction * 190 * e;
@@ -162,7 +140,6 @@ function update(dt) {
     currentTilt = -direction * 5 * (1 - e);
     if (t >= 1) {
       phase = "cruise";
-      document.body.classList.remove("gear-down", "wheels-spinning");
       phaseTime = 0;
       cruiseBaseY = Math.max(75, Math.min(window.innerHeight - 85, y));
       flightTime = 0;
