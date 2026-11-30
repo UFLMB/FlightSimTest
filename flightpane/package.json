@@ -1,8 +1,8 @@
 {
   "name": "flightpane",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "private": true,
-  "description": "A static transparent desktop overlay for calibrating the Windows taskbar edge.",
+  "description": "A transparent desktop overlay with an animated Airbus A320 landing on the Windows taskbar.",
   "main": "main.cjs",
   "scripts": {
     "build:renderer": "esbuild renderer.js --bundle --format=esm --outfile=renderer.bundle.js",
