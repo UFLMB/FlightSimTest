@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, nativeImage, screen, globalShortcut } = require("electron");
+const { app, BrowserWindow, Tray, Menu, nativeImage, screen, globalShortcut, ipcMain } = require("electron");
 const path = require("node:path");
 
 let overlay;
@@ -90,6 +90,11 @@ function togglePause() {
   paused = !paused;
   publishDisplayData();
 }
+
+ipcMain.on("flightpane:set-input-mode", (event, ignoreMouse) => {
+  if (!overlay || overlay.isDestroyed() || event.sender !== overlay.webContents) return;
+  overlay.setIgnoreMouseEvents(Boolean(ignoreMouse), { forward: true });
+});
 
 app.whenReady().then(() => {
   app.setAppUserModelId("com.uflmb.flightpane");
