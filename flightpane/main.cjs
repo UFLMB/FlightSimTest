@@ -14,7 +14,9 @@ function getTaskbarBounds(display) {
   if (w.y > b.y) return { x: b.x, y: b.y, width: b.width, height: w.y - b.y, edge: "top" };
   if (rightGap > 0) return { x: w.x + w.width, y: b.y, width: rightGap, height: b.height, edge: "right" };
   if (w.x > b.x) return { x: b.x, y: b.y, width: w.x - b.x, height: b.height, edge: "left" };
-  return { x: b.x, y: w.y + w.height, width: b.width, height: Math.max(1, bottomGap), edge: "bottom" };
+  // Windows may report a zero-height work-area gap when the taskbar auto-hides.
+  const height = Math.max(1, bottomGap || 48);
+  return { x: b.x, y: b.y + b.height - height, width: b.width, height, edge: "bottom" };
 }
 
 function publishDisplayData() {
@@ -26,6 +28,17 @@ function publishDisplayData() {
     taskbar: getTaskbarBounds(display),
     paused
   });
+}
+
+function sendCommand(command) {
+  if (!overlay || overlay.isDestroyed()) return;
+  if (overlay.webContents.isLoading()) {
+    overlay.webContents.once("did-finish-load", () => {
+      if (overlay && !overlay.isDestroyed()) overlay.webContents.send("flightpane:command", command);
+    });
+    return;
+  }
+  overlay.webContents.send("flightpane:command", command);
 }
 
 function createOverlay() {
@@ -55,6 +68,7 @@ function createOverlay() {
     }
   });
 
+  // The SVG is decorative: the overlay never intercepts normal desktop or taskbar clicks.
   overlay.setIgnoreMouseEvents(true, { forward: true });
   overlay.setAlwaysOnTop(true, "screen-saver");
   overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -79,28 +93,28 @@ function createTray() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Flightpane", enabled: false },
     { type: "separator" },
-    { label: "Pause / Resume effects", click: () => togglePause() },
-    { label: "Show overlay", click: () => { if (overlay) overlay.show(); else createOverlay(); } },
+    { label: "Leszállás a tálcára", click: () => sendCommand("land") },
+    { label: "Azonnali felszállás", click: () => sendCommand("takeoff") },
     { type: "separator" },
-    { label: "Exit Flightpane", click: () => { quitting = true; app.quit(); } }
+    { label: paused ? "Effektek folytatása" : "Effektek szüneteltetése", click: () => togglePause() },
+    { label: "Átfedés megjelenítése", click: () => { if (overlay) overlay.show(); else createOverlay(); } },
+    { type: "separator" },
+    { label: "Kilépés a Flightpane-ből", click: () => { quitting = true; app.quit(); } }
   ]));
 }
 
 function togglePause() {
   paused = !paused;
   publishDisplayData();
+  if (tray) createTray();
 }
-
-ipcMain.on("flightpane:set-input-mode", (event, ignoreMouse) => {
-  if (!overlay || overlay.isDestroyed() || event.sender !== overlay.webContents) return;
-  overlay.setIgnoreMouseEvents(Boolean(ignoreMouse), { forward: true });
-});
 
 app.whenReady().then(() => {
   app.setAppUserModelId("com.uflmb.flightpane");
   createOverlay();
   createTray();
   globalShortcut.register("CommandOrControl+Shift+F", togglePause);
+  globalShortcut.register("CommandOrControl+Shift+L", () => sendCommand("land"));
   screen.on("display-metrics-changed", publishDisplayData);
   screen.on("display-added", publishDisplayData);
   screen.on("display-removed", publishDisplayData);
