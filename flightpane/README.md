@@ -10,6 +10,10 @@ Flightpane is a separate Windows desktop-overlay experiment in this repository. 
 - Aircraft fly across the desktop; every third aircraft attempts a taskbar approach, landing, taxi and takeoff.
 - Tray menu pause/resume and keyboard shortcut: Ctrl+Shift+F.
 
+## Build validation
+
+The Windows CI workflow installs dependencies from the project manifest and builds the NSIS installer. It intentionally does not use npm cache until a lockfile is committed.
+
 ## Run on Windows
 
 Requires Node.js 22+ and npm:
