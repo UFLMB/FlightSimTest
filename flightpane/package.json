@@ -1,8 +1,8 @@
 {
   "name": "flightpane",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
-  "description": "A lightweight transparent 2D desktop aviation overlay with a shared visual airport designer.",
+  "description": "A minimal transparent desktop overlay for testing Airbus A320 taskbar landings.",
   "main": "main.cjs",
   "scripts": {
     "build:renderer": "esbuild renderer.js --bundle --format=esm --outfile=renderer.bundle.js",
@@ -18,21 +18,26 @@
   "build": {
     "appId": "com.uflmb.flightpane",
     "productName": "Flightpane",
-    "directories": { "output": "release" },
+    "directories": {
+      "output": "release"
+    },
     "compression": "maximum",
-    "electronLanguages": ["en-US", "hu"],
+    "electronLanguages": [
+      "en-US",
+      "hu"
+    ],
     "files": [
       "main.cjs",
       "preload.cjs",
       "index.html",
       "Airbus A320 kék festéssel, átlátszó háttéren.png",
-      "airport-layout.json",
-      "airport-scene.js",
       "renderer.bundle.js",
       "styles.css"
     ],
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "artifactName": "Flightpane-Setup-${version}.${ext}"
     },
     "nsis": {
