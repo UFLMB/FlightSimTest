@@ -16,7 +16,7 @@ The Windows CI workflow installs dependencies from the project manifest and buil
 
 ## Run on Windows
 
-Requires Node.js 22+ and npm:
+Requires Node.js 22+ and npm. The renderer is bundled with esbuild before launch/build so Three.js module imports resolve correctly:
 
 ```powershell
 cd flightpane
