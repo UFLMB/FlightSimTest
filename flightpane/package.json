@@ -1,8 +1,8 @@
 {
   "name": "flightpane",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
-  "description": "A lightweight transparent 2D desktop aviation overlay using a standalone SVG aircraft.",
+  "description": "A lightweight transparent 2D desktop aviation overlay using the supplied blue Airbus A320 PNG artwork.",
   "main": "main.cjs",
   "scripts": {
     "build:renderer": "esbuild renderer.js --bundle --format=esm --outfile=renderer.bundle.js",
@@ -29,7 +29,7 @@
       "main.cjs",
       "preload.cjs",
       "index.html",
-      "aircraft.svg",
+      "Airbus A320 kék festéssel, átlátszó háttéren.png",
       "renderer.bundle.js",
       "styles.css"
     ],
