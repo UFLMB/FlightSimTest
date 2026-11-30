@@ -217,12 +217,15 @@ function updateAircraft(item, dt) {
     if (taxi >= 1) {
       item.phase = "takeoff";
       item.age = 0;
+      item.takeoffStartX = p.position.x;
+      item.takeoffStartY = p.position.y;
     }
   } else if (item.phase === "takeoff") {
     const q = Math.min(1, item.age / 3.2);
-    p.position.x += item.taxiDirection * 2.3;
-    p.position.y += (q * q * 1.8) + (item.age < 1 ? 0 : 1.5);
-    p.rotation.z = .12 * q;
+    const eased = q * q * (3 - 2 * q);
+    p.position.x = item.takeoffStartX + item.taxiDirection * 260 * eased;
+    p.position.y = item.takeoffStartY + 145 * eased;
+    p.rotation.z = .16 * eased;
     if (q >= 1) removeAircraft(item);
   }
   const body = p.userData.body;
