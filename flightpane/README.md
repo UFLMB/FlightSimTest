@@ -1,0 +1,35 @@
+# Flightpane
+
+Flightpane is a separate Windows desktop-overlay experiment in this repository. It does not modify the FlightSimTest simulator.
+
+## Current prototype
+
+- Transparent, always-on-top Electron overlay.
+- Click-through rendering surface so desktop icons and the taskbar remain usable.
+- Original procedural Three.js aircraft geometry (no ripped game assets).
+- Aircraft fly across the desktop; every third aircraft attempts a taskbar approach, landing, taxi and takeoff.
+- Tray menu pause/resume and keyboard shortcut: Ctrl+Shift+F.
+
+## Run on Windows
+
+Requires Node.js 22+ and npm:
+
+```powershell
+cd flightpane
+npm install
+npm start
+```
+
+Build an installer:
+
+```powershell
+npm run build:win
+```
+
+## Important prototype limits
+
+This is the first visual/interaction foundation, not a finished Snowpane-equivalent. Taskbar geometry currently uses Windows display work-area metrics; multi-monitor taskbar targeting, auto-hide taskbars, reliable touchdown alignment, aircraft variety, settings UI, installer testing and performance profiling remain to be implemented and verified on a real Windows desktop.
+
+## Asset policy
+
+Aircraft in this prototype are generated from original procedural geometry. Future models, textures, sounds and environment assets must be original or have a compatible license recorded in the project. No proprietary aircraft/game assets are bundled.
