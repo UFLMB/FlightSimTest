@@ -1,6 +1,6 @@
 {
   "name": "flightpane",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A lightweight transparent 2D desktop aviation overlay with original side-view aircraft.",
   "main": "main.cjs",
