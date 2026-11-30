@@ -125,13 +125,28 @@ function makeAircraft() {
 function taskbarTarget() {
   if (!displayData?.taskbar) return { x: innerWidth * .5, y: 34, edge: "bottom" };
   const t = displayData.taskbar;
+  const bounds = displayData.bounds || { x: 0, y: 0 };
   const edge = t.edge || "bottom";
+  const localX = t.x - bounds.x;
+  const localY = t.y - bounds.y;
   if (edge === "bottom" || edge === "top") {
-    const screenY = t.y + t.height * .5;
-    return { x: t.x + t.width * .5, y: innerHeight - screenY + 16, edge };
+    const screenY = localY + t.height * .5;
+    return {
+      x: localX + t.width * .5,
+      y: innerHeight - screenY + 16,
+      edge,
+      width: t.width,
+      height: t.height
+    };
   }
-  const screenX = t.x + t.width * .5;
-  return { x: screenX, y: innerHeight * .5, edge };
+  const screenX = localX + t.width * .5;
+  return {
+    x: screenX,
+    y: innerHeight * .5,
+    edge,
+    width: t.width,
+    height: t.height
+  };
 }
 
 function spawnAircraft() {
