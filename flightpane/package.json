@@ -1,0 +1,26 @@
+{
+  "name": "flightpane",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A transparent Windows desktop aviation environment with original procedural 3D aircraft.",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.uflmb.flightpane",
+    "productName": "Flightpane",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "preload.cjs", "index.html", "renderer.js", "styles.css", "node_modules/three/**/*"],
+    "win": { "target": ["nsis"], "artifactName": "Flightpane-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
+  }
+}
