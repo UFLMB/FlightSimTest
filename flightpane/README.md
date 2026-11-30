@@ -4,10 +4,11 @@ Flightpane is a separate Windows desktop-overlay experiment in this repository. 
 
 ## Current prototype
 
-- Transparent, always-on-top Electron overlay.
-- Click-through rendering surface so desktop icons and the taskbar remain usable.
-- Original procedural Three.js aircraft geometry (no ripped game assets).
-- Aircraft fly across the desktop; every third aircraft attempts a taskbar approach, landing, taxi and takeoff.
+- Transparent, always-on-top Electron overlay that stays click-through except when the pointer is over an aircraft or its small context menu.
+- Lightweight Canvas 2D rendering with original side-view aircraft silhouettes; no 3D scene or external aircraft assets.
+- A restrained mix of passenger, cargo, propeller and business aircraft, with a small adaptive on-screen population.
+- Gentle flight paths, occasional taskbar approach, landing, taxi and takeoff.
+- Click an aircraft to open a compact menu for following it, requesting a taskbar landing, or resuming its flight.
 - Tray menu pause/resume and keyboard shortcut: Ctrl+Shift+F.
 
 ## Build validation
@@ -16,7 +17,7 @@ The Windows CI workflow installs dependencies from the project manifest and buil
 
 ## Run on Windows
 
-Requires Node.js 22+ and npm. The renderer is bundled with esbuild before launch/build so Three.js module imports resolve correctly:
+Requires Node.js 22+ and npm. The 2D renderer is bundled with esbuild before launch:
 
 ```powershell
 cd flightpane
@@ -30,13 +31,13 @@ Build an installer:
 npm run build:win
 ```
 
-## Important prototype limits
+## Prototype limits
 
-This is the first visual/interaction foundation, not a finished Snowpane-equivalent. Taskbar geometry currently uses Windows display work-area metrics; multi-monitor taskbar targeting, auto-hide taskbars, reliable touchdown alignment, aircraft variety, settings UI, installer testing and performance profiling remain to be implemented and verified on a real Windows desktop.
+This is an early Snowpane-inspired 2D desktop effect, not a flight simulator. Taskbar geometry and touchdown alignment still need verification on a real Windows desktop, especially with auto-hide taskbars and multiple monitors. The current build has not yet been runtime-tested on the user's machine.
 
 ## Asset policy
 
-Aircraft in this prototype are generated from original procedural geometry. Future models, textures, sounds and environment assets must be original or have a compatible license recorded in the project. No proprietary aircraft/game assets are bundled.
+Aircraft are drawn from original Canvas 2D vector shapes. No proprietary aircraft, game or simulator assets are bundled.
 
 ## Windows code signing
 
