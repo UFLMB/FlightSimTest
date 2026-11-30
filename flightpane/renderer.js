@@ -1,7 +1,7 @@
 const plane = document.querySelector("#aircraft");
 
-const PLANE_HEIGHT = 46;
-const GEAR_CONTACT_OFFSET = 21.95;
+const PLANE_HEIGHT = 78;
+const GEAR_CONTACT_OFFSET = 37.3;
 let displayData = null;
 let hasLanded = false;
 
