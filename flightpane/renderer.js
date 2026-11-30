@@ -433,7 +433,7 @@ canvas.addEventListener("mousemove", event => {
   const hovered = hitTest(pointer.x, pointer.y);
   if (hovered) {
     setInputMode(true);
-  } else if (!selectedPlane?.follow) {
+  } else {
     setInputMode(false);
   }
 });
@@ -486,6 +486,11 @@ function animate(now) {
   for (const plane of [...aircraft]) {
     updatePlane(plane, dt);
     if (aircraft.includes(plane)) drawPlane(plane);
+  }
+  if (selectedPlane?.follow) {
+    const dx = (pointer.x - selectedPlane.x) / (58 * selectedPlane.size);
+    const dy = (pointer.y - selectedPlane.y) / (20 * selectedPlane.size);
+    setInputMode(dx * dx + dy * dy <= 1.7);
   }
   drawMenu();
 }
