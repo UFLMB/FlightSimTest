@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none';">
   <title>Flightpane</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <canvas id="flight-scene" aria-label="Flightpane 2D desktop aircraft animation"></canvas>
-  <div id="status" aria-hidden="true">FLIGHTPANE <span>2D DESKTOP FLY-BY</span></div>
+  <img id="aircraft" src="./aircraft.svg" alt="" draggable="false">
+  <div id="status" aria-live="off">FLIGHTPANE · REPÜLÉS</div>
   <script type="module" src="./renderer.bundle.js"></script>
 </body>
 </html>
