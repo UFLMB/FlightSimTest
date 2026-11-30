@@ -8,13 +8,69 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <img
-    id="aircraft"
-    class="aircraft"
-    src="./Airbus A320 kék festéssel, átlátszó háttéren.png"
-    alt="Kék festésű Airbus A320"
-    draggable="false"
-  >
+  <div id="aircraft" aria-label="Kék festésű Airbus A320 futóművel">
+    <img
+      id="aircraft-image"
+      src="./Airbus A320 kék festéssel, átlátszó háttéren.png"
+      alt=""
+      draggable="false"
+    >
+    <svg id="landing-gear" viewBox="0 0 112 46" aria-hidden="true">
+      <defs>
+        <linearGradient id="strut-metal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#68717a"/>
+          <stop offset=".45" stop-color="#f0f3f5"/>
+          <stop offset="1" stop-color="#68717a"/>
+        </linearGradient>
+        <radialGradient id="tire" cx=".35" cy=".28" r=".8">
+          <stop offset="0" stop-color="#4a5056"/>
+          <stop offset=".48" stop-color="#171b20"/>
+          <stop offset="1" stop-color="#050709"/>
+        </radialGradient>
+        <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f4f6f7"/>
+          <stop offset=".55" stop-color="#8f9aa4"/>
+          <stop offset="1" stop-color="#4d5963"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Main landing gear: twin wheels and shock strut -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M65.2 28.6 L65.2 38.9 M65.2 33.2 L62.2 39.6 M65.2 38.6 L68.1 40.1"
+              stroke="#303840" stroke-width="2.1"/>
+        <path d="M65.2 28.6 L65.2 38.9 M65.2 33.2 L62.2 39.6"
+              stroke="url(#strut-metal)" stroke-width="1.15"/>
+        <path d="M61.6 39.6 L68.6 39.6" stroke="#424b53" stroke-width="1.2"/>
+        <!-- Nose gear -->
+        <path d="M24.1 28.7 L24.1 39.5 M24.1 35.1 L21.9 40.2 M24.1 39.4 L26.3 40.2"
+              stroke="#303840" stroke-width="1.65"/>
+        <path d="M24.1 28.7 L24.1 39.5 M24.1 35.1 L21.9 40.2"
+              stroke="url(#strut-metal)" stroke-width=".95"/>
+      </g>
+
+      <g class="wheel" transform="translate(62.8 42.4)">
+        <circle r="2.55" fill="url(#tire)" stroke="#080a0c" stroke-width=".55"/>
+        <circle r="1.08" fill="url(#hub)" stroke="#d7dce0" stroke-width=".28"/>
+        <path d="M-1.55 0 H1.55 M0 -1.55 V1.55" stroke="#d7dce0" stroke-width=".34"/>
+      </g>
+      <g class="wheel" transform="translate(67.2 42.4)">
+        <circle r="2.55" fill="url(#tire)" stroke="#080a0c" stroke-width=".55"/>
+        <circle r="1.08" fill="url(#hub)" stroke="#d7dce0" stroke-width=".28"/>
+        <path d="M-1.55 0 H1.55 M0 -1.55 V1.55" stroke="#d7dce0" stroke-width=".34"/>
+      </g>
+
+      <g class="wheel" transform="translate(22.3 42.5)">
+        <circle r="2.05" fill="url(#tire)" stroke="#080a0c" stroke-width=".5"/>
+        <circle r=".88" fill="url(#hub)" stroke="#d7dce0" stroke-width=".25"/>
+        <path d="M-1.25 0 H1.25 M0 -1.25 V1.25" stroke="#d7dce0" stroke-width=".3"/>
+      </g>
+      <g class="wheel" transform="translate(25.8 42.5)">
+        <circle r="2.05" fill="url(#tire)" stroke="#080a0c" stroke-width=".5"/>
+        <circle r=".88" fill="url(#hub)" stroke="#d7dce0" stroke-width=".25"/>
+        <path d="M-1.25 0 H1.25 M0 -1.25 V1.25" stroke="#d7dce0" stroke-width=".3"/>
+      </g>
+    </svg>
+  </div>
   <script type="module" src="./renderer.bundle.js"></script>
 </body>
 </html>
