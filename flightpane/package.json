@@ -1,8 +1,8 @@
 {
   "name": "flightpane",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "A lightweight transparent 2D desktop aviation overlay with original side-view aircraft.",
+  "description": "A lightweight transparent 2D desktop aviation overlay using a standalone SVG aircraft.",
   "main": "main.cjs",
   "scripts": {
     "build:renderer": "esbuild renderer.js --bundle --format=esm --outfile=renderer.bundle.js",
@@ -24,6 +24,7 @@
       "main.cjs",
       "preload.cjs",
       "index.html",
+      "aircraft.svg",
       "renderer.bundle.js",
       "styles.css"
     ],
