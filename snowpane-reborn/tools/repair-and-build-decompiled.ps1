@@ -31,6 +31,8 @@ foreach ($file in $files) {
     $updated = $source
     $localTypes = 0
     $localRegex = 0
+    $script:repairTypeCount = 0
+    $script:repairRegexCount = 0
 
     # LibraryImport source generation requires the containing type to be partial.
     # Limit this change to declarations in files that actually contain source-generator attributes.
@@ -68,8 +70,6 @@ foreach ($file in $files) {
         Write-Host "Patched source: $relative"
     }
 
-    $script:repairTypeCount = 0
-    $script:repairRegexCount = 0
 }
 
 Write-Host ""
