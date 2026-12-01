@@ -10,7 +10,7 @@ if (!(Test-Path -LiteralPath $projectFile)) { throw "Project not found: $project
 if (!(Test-Path -LiteralPath $CoreProject)) { throw "Core project not found: $CoreProject" }
 if (!(Get-Command dotnet -ErrorAction SilentlyContinue)) { throw ".NET SDK not found." }
 
-# Never scan previous backups, build output, package caches, or tool folders.
+# Exclude prior backups and generated/build directories.
 $excluded = '\\(?:\.repair-backup-[^\\]+|bin|obj|\.tools|packages)(?:\\|$)'
 $files = Get-ChildItem -LiteralPath $ProjectDirectory -Filter "*.cs" -Recurse -File |
     Where-Object { $_.FullName -notmatch $excluded } |
@@ -24,39 +24,53 @@ New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
 
 $changedFiles = 0
 $changedTypes = 0
+$changedLibraryMethods = 0
 $changedRegexMethods = 0
 
 foreach ($file in $files) {
     $source = Get-Content -LiteralPath $file.FullName -Raw
     $updated = $source
-    $localTypes = 0
-    $localRegex = 0
-    $script:repairTypeCount = 0
-    $script:repairRegexCount = 0
+    $script:typeCount = 0
+    $script:libraryCount = 0
+    $script:regexCount = 0
 
-    # LibraryImport source generation requires the containing type to be partial.
-    # Limit this change to declarations in files that actually contain source-generator attributes.
+    # Source-generator containing types must be partial.
     $typePattern = '(?m)^(\s*(?:(?:public|internal|private|protected|static|abstract|sealed|unsafe|readonly|ref|file|new|partial)\s+)*)(class|struct|record)\b'
     $updated = [regex]::Replace($updated, $typePattern, {
-        param($match)
-        $modifiers = $match.Groups[1].Value
-        if ($modifiers -match '(^|\s)partial(\s|$)') { return $match.Value }
-        $script:repairTypeCount++
-        return $modifiers + "partial " + $match.Groups[2].Value
+        param($m)
+        $mods = $m.Groups[1].Value
+        if ($mods -match '(^|\s)partial(\s|$)') { return $m.Value }
+        $script:typeCount++
+        return $mods + "partial " + $m.Groups[2].Value
     })
 
-    # GeneratedRegex declarations also need the partial modifier.
-    $regexPattern = '(?s)(\[GeneratedRegex(?:Attribute)?\s*\(.*?\)\]\s*)((?:(?:public|internal|private|protected|static|new|unsafe|extern|virtual|override|sealed)\s+)*)(Regex)\s+([A-Za-z_]\w*)\s*\('
+    # LibraryImport methods must be static partial declarations, not extern methods.
+    $libraryPattern = '(?s)(\[LibraryImport(?:Attribute)?\s*\(.*?\)\]\s*)(?<mods>(?:(?:public|internal|private|protected|static|extern|unsafe|new|partial)\s+)*)(?<sig>(?:[\w:.?<>\[\],*]+\s+)+[A-Za-z_]\w*\s*\([^;{}]*\)\s*;)'
+    $updated = [regex]::Replace($updated, $libraryPattern, {
+        param($m)
+        $mods = $m.Groups["mods"].Value -replace '\bextern\s+', ''
+        if ($mods -notmatch '(^|\s)static(\s|$)') { $mods += "static " }
+        if ($mods -notmatch '(^|\s)partial(\s|$)') {
+            $mods = [regex]::Replace($mods, '\bstatic\b', 'static partial', 1)
+        }
+        if ($mods -eq $m.Groups["mods"].Value) { return $m.Value }
+        $script:libraryCount++
+        return $m.Groups[1].Value + $mods + $m.Groups["sig"].Value
+    })
+
+    # GeneratedRegex methods must also be static partial methods returning Regex.
+    $regexPattern = '(?s)(\[GeneratedRegex(?:Attribute)?\s*\(.*?\)\]\s*)(?<mods>(?:(?:public|internal|private|protected|static|extern|unsafe|new|virtual|override|sealed|partial)\s+)*)(?<sig>(?:[\w:.?<>\[\],*]+\s+)+[A-Za-z_]\w*\s*\([^;{}]*\))'
     $updated = [regex]::Replace($updated, $regexPattern, {
-        param($match)
-        $modifiers = $match.Groups[2].Value
-        if ($modifiers -match '(^|\s)partial(\s|$)') { return $match.Value }
-        $script:repairRegexCount++
-        return $match.Groups[1].Value + $modifiers + "partial " + $match.Groups[3].Value + " " + $match.Groups[4].Value + "("
+        param($m)
+        $mods = $m.Groups["mods"].Value -replace '\bextern\s+', ''
+        if ($mods -notmatch '(^|\s)static(\s|$)') { $mods += "static " }
+        if ($mods -notmatch '(^|\s)partial(\s|$)') {
+            $mods = [regex]::Replace($mods, '\bstatic\b', 'static partial', 1)
+        }
+        if ($mods -eq $m.Groups["mods"].Value) { return $m.Value }
+        $script:regexCount++
+        return $m.Groups[1].Value + $mods + $m.Groups["sig"].Value
     })
-
-    $localTypes = $script:repairTypeCount
-    $localRegex = $script:repairRegexCount
 
     if ($updated -cne $source) {
         $relative = $file.FullName.Substring($ProjectDirectory.Length).TrimStart('\')
@@ -65,18 +79,19 @@ foreach ($file in $files) {
         Copy-Item -LiteralPath $file.FullName -Destination $backup
         Set-Content -LiteralPath $file.FullName -Value $updated -Encoding UTF8 -NoNewline
         $changedFiles++
-        $changedTypes += $localTypes
-        $changedRegexMethods += $localRegex
+        $changedTypes += $script:typeCount
+        $changedLibraryMethods += $script:libraryCount
+        $changedRegexMethods += $script:regexCount
         Write-Host "Patched source: $relative"
     }
-
 }
 
 Write-Host ""
 Write-Host "Source-generator repair complete."
 Write-Host "Source files scanned: $($files.Count)"
 Write-Host "Files changed: $changedFiles"
-Write-Host "Type declarations changed: $changedTypes"
+Write-Host "Containing types changed: $changedTypes"
+Write-Host "LibraryImport methods changed: $changedLibraryMethods"
 Write-Host "GeneratedRegex methods changed: $changedRegexMethods"
 Write-Host "Backups: $backupRoot"
 
@@ -90,6 +105,6 @@ if ($buildExit -eq 0) {
 } else {
     Write-Host ""
     Write-Host "BUILD FAILED (exit $buildExit). Full log: $log" -ForegroundColor Red
-    Write-Host "The source changes and backups have been retained for diagnosis."
+    Write-Host "Source changes and backups have been retained."
     exit $buildExit
 }
