@@ -23,7 +23,7 @@ $changedTypes = 0
 foreach ($file in $files) {
     $source = Get-Content -LiteralPath $file.FullName -Raw
     $pattern = '(?m)^(\s*(?:(?:public|internal|private|protected|static|abstract|sealed|unsafe|readonly|ref|file|new|partial)\s+)*)(class|struct|record)\b'
-    $localChanges = 0
+    $script:localChanges = 0
 
     $updated = [regex]::Replace($source, $pattern, {
         param($match)
@@ -32,6 +32,8 @@ foreach ($file in $files) {
         $script:localChanges++
         return $modifiers + "partial " + $match.Groups[2].Value
     })
+
+    $localChanges = $script:localChanges
 
     if ($updated -cne $source) {
         $relative = $file.FullName.Substring($ProjectDirectory.Length).TrimStart('\')
