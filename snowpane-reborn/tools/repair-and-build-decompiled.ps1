@@ -11,7 +11,7 @@ if (!(Test-Path -LiteralPath $CoreProject)) { throw "Core project not found: $Co
 if (!(Get-Command dotnet -ErrorAction SilentlyContinue)) { throw ".NET SDK not found." }
 
 # Never scan previous backups, build output, package caches, or tool folders.
-$excluded = '\(?:\.repair-backup-[^\]+|bin|obj|\.tools|packages)(?:\|$)'
+$excluded = '\\(?:\.repair-backup-[^\\]+|bin|obj|\.tools|packages)(?:\\|$)'
 $files = Get-ChildItem -LiteralPath $ProjectDirectory -Filter "*.cs" -Recurse -File |
     Where-Object { $_.FullName -notmatch $excluded } |
     Where-Object {
