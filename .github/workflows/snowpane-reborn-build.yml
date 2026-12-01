@@ -1,0 +1,36 @@
+name: Snowpane Reborn - Windows build
+
+on:
+  push:
+    branches:
+      - snowpane-reborn
+    paths:
+      - "snowpane-reborn/**"
+      - ".github/workflows/snowpane-reborn-build.yml"
+  pull_request:
+    paths:
+      - "snowpane-reborn/**"
+      - ".github/workflows/snowpane-reborn-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build .NET 8 Windows app
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore snowpane-reborn/src/SnowpaneReborn.App/SnowpaneReborn.App.csproj
+
+      - name: Build
+        run: dotnet build snowpane-reborn/src/SnowpaneReborn.App/SnowpaneReborn.App.csproj --configuration Release --no-restore
