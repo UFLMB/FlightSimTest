@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
 
 namespace SnowpaneReborn;
 
@@ -15,13 +14,15 @@ internal sealed class SnowOverlayForm : Form
     private readonly List<Snowflake> _flakes = [];
     private readonly Random _random;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly SnowpaneSettings _settings;
     private readonly int _displayIndex;
     private double _lastFrame;
     private float _wind;
 
-    public SnowOverlayForm(Rectangle bounds, int displayIndex)
+    public SnowOverlayForm(Rectangle bounds, int displayIndex, SnowpaneSettings settings)
     {
         _displayIndex = displayIndex;
+        _settings = settings;
         _random = new Random(1701 + displayIndex * 7919);
 
         FormBorderStyle = FormBorderStyle.None;
@@ -53,10 +54,8 @@ internal sealed class SnowOverlayForm : Form
         }
     }
 
-    protected override void OnPaintBackground(PaintEventArgs e)
-    {
+    protected override void OnPaintBackground(PaintEventArgs e) =>
         e.Graphics.Clear(TransparencyKey);
-    }
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -67,15 +66,18 @@ internal sealed class SnowOverlayForm : Form
 
         foreach (var flake in _flakes)
         {
-            var alpha = (int)(flake.Opacity * 255);
+            var alpha = (int)Math.Clamp(flake.Opacity * _settings.Intensity * 255f, 0, 255);
             using var brush = new SolidBrush(Color.FromArgb(alpha, 245, 249, 255));
-            var diameter = flake.Size;
+            var diameter = flake.Size * (0.85f + _settings.Intensity * 0.15f);
             graphics.FillEllipse(brush, flake.X, flake.Y, diameter, diameter);
         }
     }
 
     private void AdvanceFrame()
     {
+        if (_settings.IsPaused)
+            return;
+
         var now = _clock.Elapsed.TotalSeconds;
         var delta = (float)Math.Clamp(now - _lastFrame, 0.001, 0.05);
         _lastFrame = now;
@@ -84,8 +86,9 @@ internal sealed class SnowOverlayForm : Form
 
         foreach (var flake in _flakes)
         {
-            flake.X += (_wind * flake.WindFactor + flake.Drift) * delta;
-            flake.Y += flake.FallSpeed * delta;
+            var intensity = _settings.Intensity;
+            flake.X += (_wind * flake.WindFactor + flake.Drift) * delta * intensity;
+            flake.Y += flake.FallSpeed * delta * intensity;
             flake.Phase += delta * flake.WobbleSpeed;
 
             flake.X += MathF.Sin(flake.Phase) * flake.WobbleAmplitude * delta;
