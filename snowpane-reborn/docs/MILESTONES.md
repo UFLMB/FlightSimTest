@@ -7,6 +7,7 @@
 - [ ] Document every original feature, default, toggle, interaction and edge case.
 - [ ] Record visual references for snowfall layers, accumulation, window movement and weather.
 - [ ] Separate confirmed original behavior from assumptions.
+- [x] Audit original managed-binary metadata, PDB document inventory and embedded shader pipeline.
 
 ## P1 – Core visual and desktop behavior
 - [ ] Realistic near / middle / far snowfall, including behind-window depth behavior.
