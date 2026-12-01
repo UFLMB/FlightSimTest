@@ -5,7 +5,9 @@
 - [x] Borderless transparent overlay on each connected display.
 - [x] Click-through and no-activate window styles.
 - [x] Basic animated depth-layered snow particles.
-- [ ] Verify on Windows 10 and Windows 11 hardware.
+- [x] System-tray pause/resume, intensity presets and exit controls.
+- [x] Windows CI restore/build passes.
+- [ ] Verify overlay interaction on Windows 10 and Windows 11 hardware.
 - [ ] Confirm behavior with mixed-DPI and mixed-resolution displays.
 
 ## M2 – Snow renderer
