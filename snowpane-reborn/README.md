@@ -4,18 +4,22 @@ A free, independent Windows desktop snowfall overlay inspired by the feature set
 
 ## Current status
 
-**Milestone 1 – functional overlay prototype (Windows CI build enabled)**
+**Current phase – original Snowpane parity first**
+
+The first release goal is to reproduce the original application's observable behavior and user experience as closely as possible before adding Reborn-only features. The original app is closed-source, so this project reimplements behavior using original code rather than copying its binaries, private source or protected assets.
+
+The current overlay is only a technical bootstrap and is not yet a faithful clone.
 
 - Separate application folder inside `FlightSimTest`.
 - Windows Forms transparent, borderless, topmost overlay per display.
 - Click-through / no-activate window styles.
-- Initial animated depth-layered snowfall.
-- System-tray menu with pause/resume, low/normal/high intensity and exit.
+- Initial animated depth-layered snowfall (prototype only).
+- Temporary system-tray controls for pause/resume, intensity and exit; these will be aligned with the original app's actual UI and settings.
 - Shared runtime settings across all connected displays.
 - GitHub Actions Windows build workflow.
 - No changes to the existing FlightSimTest, Flightpane, or native2d files.
 
-This is an early development build, not a feature-complete replacement yet. The initial CI run verified the starter project; the latest tray/settings changes are being built separately.
+This is an early development build, not a feature-complete replacement yet. CI validates compilation only; it does not prove visual or behavioral parity.
 
 ## Requirements
 
