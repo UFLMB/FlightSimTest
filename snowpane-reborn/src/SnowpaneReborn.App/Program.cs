@@ -38,12 +38,14 @@ internal sealed class OverlayApplicationContext : ApplicationContext
         _overlays = overlays;
         _settings = settings;
 
-        _pauseItem = new ToolStripMenuItem("Pause snowfall", null, (_, _) =>
+        var pauseItem = new ToolStripMenuItem("Pause snowfall");
+        pauseItem.Click += (_, _) =>
         {
             _settings.IsPaused = !_settings.IsPaused;
-            _pauseItem.Checked = _settings.IsPaused;
-            _pauseItem.Text = _settings.IsPaused ? "Resume snowfall" : "Pause snowfall";
-        });
+            pauseItem.Checked = _settings.IsPaused;
+            pauseItem.Text = _settings.IsPaused ? "Resume snowfall" : "Pause snowfall";
+        };
+        _pauseItem = pauseItem;
 
         _lowItem = CreateIntensityItem("Low", 0.5f);
         _normalItem = CreateIntensityItem("Normal", 1.0f);
