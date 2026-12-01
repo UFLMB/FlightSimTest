@@ -64,7 +64,7 @@ internal sealed class OverlayApplicationContext : ApplicationContext
         _trayIcon = new NotifyIcon
         {
             Text = "Snowpane Reborn",
-            Icon = SystemIcons.Snow,
+            Icon = SystemIcons.Application,
             ContextMenuStrip = menu,
             Visible = true
         };
