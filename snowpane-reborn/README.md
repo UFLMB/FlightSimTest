@@ -4,15 +4,18 @@ A free, independent Windows desktop snowfall overlay inspired by the feature set
 
 ## Current status
 
-**Milestone 1 – initial overlay prototype**
+**Milestone 1 – functional overlay prototype (Windows CI build enabled)**
 
 - Separate application folder inside `FlightSimTest`.
 - Windows Forms transparent, borderless, topmost overlay per display.
 - Click-through / no-activate window styles.
-- Initial animated snowfall prototype.
+- Initial animated depth-layered snowfall.
+- System-tray menu with pause/resume, low/normal/high intensity and exit.
+- Shared runtime settings across all connected displays.
+- GitHub Actions Windows build workflow.
 - No changes to the existing FlightSimTest, Flightpane, or native2d files.
 
-This is an early development build, not a feature-complete replacement yet.
+This is an early development build, not a feature-complete replacement yet. The initial CI run verified the starter project; the latest tray/settings changes are being built separately.
 
 ## Requirements
 
@@ -28,7 +31,7 @@ dotnet build .\src\SnowpaneReborn.App\SnowpaneReborn.App.csproj -c Release
 dotnet run --project .\src\SnowpaneReborn.App\SnowpaneReborn.App.csproj
 ```
 
-Press Escape is intentionally not used because the overlay is click-through. Stop the app from Task Manager or its console process for now.
+Right-click the Snowpane Reborn tray icon to pause/resume snowfall, change intensity or exit.
 
 ## Roadmap
 
