@@ -39,11 +39,6 @@ function setBrakes(value) {
   brakesInput.value = String(controls.brakes);
   byId("brakes-value").textContent = `${Math.round(controls.brakes * 100)}%`;
 }
-function setGear(down) {
-  controls.gearDown = Boolean(down);
-  byId("gear-button").textContent = controls.gearDown ? "GEAR DOWN" : "GEAR UP";
-  byId("gear-button").setAttribute("aria-pressed", String(controls.gearDown));
-}
 function reset() {
   state = createInitialState();
   previousState = state;
@@ -51,7 +46,6 @@ function reset() {
   setElevator(0);
   setFlaps(0);
   setBrakes(0);
-  setGear(true);
   paused = false;
   byId("pause-button").textContent = "Ⅱ  Pause";
   flightPhase = FLIGHT_PHASES.GROUND;
@@ -62,7 +56,6 @@ throttleInput.addEventListener("input", (event) => setThrottle(Number(event.targ
 elevatorInput.addEventListener("input", (event) => setElevator(Number(event.target.value)));
 brakesInput.addEventListener("input", (event) => setBrakes(Number(event.target.value)));
 flapsInput.addEventListener("input", (event) => setFlaps(Number(event.target.value)));
-byId("gear-button").addEventListener("click", () => setGear(!controls.gearDown));
 byId("reset-button").addEventListener("click", reset);
 byId("pause-button").addEventListener("click", () => {
   paused = !paused;
@@ -78,7 +71,6 @@ window.addEventListener("keydown", (event) => {
   if (event.repeat) return;
   if (event.key === " ") byId("pause-button").click();
   if (event.key.toLowerCase() === "r") reset();
-  if (event.key.toLowerCase() === "g") setGear(!controls.gearDown);
   if (event.key.toLowerCase() === "f") setFlaps((Math.round(controls.flaps * 3) + 1) % 4 * 10);
 });
 window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
