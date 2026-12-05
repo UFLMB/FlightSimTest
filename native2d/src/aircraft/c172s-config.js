@@ -14,6 +14,10 @@ export const C172S = Object.freeze({
     wingAreaM2: 16.16, // 174 ft², POH
     meanAerodynamicChordM: 1.4935 // 58.8 in, FAA TCDS
   },
+  landingGear: {
+    type: "fixed",
+    retractable: false
+  },
   mass: {
     maxRampKg: 1160.30, // 2558 lb
     maxTakeoffKg: 1156.66, // 2550 lb
