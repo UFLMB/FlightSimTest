@@ -41,7 +41,6 @@ This is an early development model, not a calibrated aircraft simulation or cert
 
 - W / S: throttle up / down
 - Arrow Up / Down: elevator
-- G: toggle landing gear
 - Brake slider: wheel braking
 - Space: pause / resume
 - R: reset
