@@ -48,7 +48,7 @@ The initial longitudinal model includes:
 - lift derived from dynamic pressure, wing area and a nonlinear lift coefficient;
 - drag derived from dynamic pressure and a drag polar;
 - pitch moment from elevator/control effectiveness and aerodynamic damping;
-- runway contact, simplified damped landing-gear struts, rolling resistance and controllable wheel braking;\n- touchdown event, sink-rate and impact-load telemetry, plus an explicit gear-up belly-strike state;
+- runway contact, simplified damped fixed-gear struts, rolling resistance and controllable wheel braking;\n- touchdown event, sink-rate and impact-load telemetry; retractable-aircraft belly-strike handling is reserved for a future aircraft configuration;
 - derived flight-phase telemetry for ground, takeoff roll, climb, cruise, descent, approach, flare, rollout, stall and belly strike;
 - wind along the runway, so airspeed and groundspeed remain distinct.
 
@@ -66,7 +66,7 @@ Initial controls:
 
 Keyboard and touch controls use the same command layer. Input handling is not embedded in physics calculations. Control limits and response rates are configurable.
 
-**Pilot authority is mandatory:** no automatic takeoff, climb, cruise, turn, descent, flare or landing; no hidden AI pilot or control-assist law may issue or alter aircraft commands. The pilot commands the aircraft. The environment independently controls only weather/atmospheric/world state and applies its physical effects. The 2D stage exposes only the controls representable in its longitudinal model; it must not pretend to simulate aileron, rudder, roll or yaw. The 3D stage must expose pilot-operated aileron, rudder, elevator, throttle, trim, flaps, brakes, landing gear and the systems appropriate to the selected aircraft equipment. Any future autopilot would require an explicit product decision and must never be silently enabled.
+**Pilot authority is mandatory:** no automatic takeoff, climb, cruise, turn, descent, flare or landing; no hidden AI pilot or control-assist law may issue or alter aircraft commands. The pilot commands the aircraft. The environment independently controls only weather/atmospheric/world state and applies its physical effects. The 2D stage exposes only the controls representable in its longitudinal model; for the selected fixed-gear C172S, landing-gear retraction is not a pilot control. It must not pretend to simulate aileron, rudder, roll or yaw. The 3D stage must expose pilot-operated aileron, rudder, elevator, throttle, trim, flaps, brakes, landing gear and the systems appropriate to the selected aircraft equipment. Any future autopilot would require an explicit product decision and must never be silently enabled.
 
 The deterministic controller used by automated tests is test infrastructure only. It must not be active in ordinary gameplay.
 
@@ -113,11 +113,11 @@ Test and record tolerances for:
 4. climb and level-flight trim;
 5. throttle reduction and descent;
 6. stall onset and recovery;
-7. approach, flare, touchdown, gear-strut compression, braking and rollout;\n8. gear-up ground contact must be detected as a belly strike;
+7. approach, flare, touchdown, fixed-gear strut compression, braking and rollout;
 8. headwind / tailwind effects on airspeed versus groundspeed;
 9. flap changes and braking.
 
-Tests must cover numerical bounds, finite state values, deterministic stepping and ground-contact stability. The scenario tests now verify progressive positive-AoA stall indication, post-stall lift reduction, headwind drag response, gust-driven aerodynamic changes, touchdown detection, sink-rate/impact reporting, gear-up belly-strike indication, stronger braking response and the derived normal-flight phase sequence. These are regression checks for model behaviour, not validation against certified or measured C172 flight data. The current landing-gear model is intentionally simplified and is not a validated suspension or tyre model. A successful build alone is not acceptance.
+Tests must cover numerical bounds, finite state values, deterministic stepping and ground-contact stability. The scenario tests now verify progressive positive-AoA stall indication, post-stall lift reduction, headwind drag response, gust-driven aerodynamic changes, touchdown detection, sink-rate/impact reporting, fixed-gear retention, stronger braking response and the derived normal-flight phase sequence. These are regression checks for model behaviour, not validation against certified or measured C172 flight data. The current landing-gear model is intentionally simplified and is not a validated suspension or tyre model. A successful build alone is not acceptance.
 
 ## 3. Architecture
 
