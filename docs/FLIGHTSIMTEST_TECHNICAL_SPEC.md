@@ -4,7 +4,7 @@
 
 FlightSimTest is being rebuilt as a genuine browser-based flight simulator, starting with a **2D side-view simulation** and evolving into a high-quality 3D simulator. The first aircraft is a Cessna 172-class single-engine piston aircraft. The 2D phase is a deliberate simulation foundation, not a throwaway mock-up.
 
-The Scratch project `Flight Simulator 3D v2.8.sb3` and the existing production Pages experience on `main` are protected. All work happens on `native-rewrite-foundation` until the user explicitly approves a release. The older native implementation branches are historical references only.
+The Scratch project `Flight Simulator 3D v2.8.sb3` and the existing production Pages experience on `main` are protected. Current user-directed work happens on `FS_swissandoridnocopy`; `main` and the original Scratch project remain protected. Release/deployment still requires explicit user approval. The older native implementation branches are historical references only.
 
 This is educational/entertainment software, not certified flight-training equipment.
 
@@ -228,7 +228,7 @@ Each phase requires relevant tests and a verification report. No production merg
 ## 10. Repository safeguards
 
 - Keep `main` and the Scratch `.sb3` project unchanged during development.
-- Develop only on `native-rewrite-foundation` until release approval.
+- Develop only on the user-selected `FS_swissandoridnocopy` branch until release approval.
 - Keep historical native branches as references; do not merge them wholesale.
 - Make focused, recoverable commits and identify exact changed files.
 - Reuse code only after inspection and tests.
