@@ -106,11 +106,13 @@ test("brakes reduce runway rollout speed more than an unbraked rollout", () => {
   assert.ok(braked.vx < free.vx);
 });
 
-test("gear-up ground contact reports a belly strike", () => {
-  const descending = { ...createInitialState(), altitude: 0.001, vx: 20, vy: -1, onGround: false };
-  const state = stepFlightModel(descending, { gearDown: false }, {}, FIXED_DT);
-  assert.equal(state.bellyStrike, true);
+test("C172S landing gear remains extended even if a retract command is supplied", () => {
+  const airborne = { ...createInitialState(), altitude: 100, vx: 35, onGround: false };
+  const state = stepFlightModel(airborne, { gearDown: false }, {}, FIXED_DT);
+  assert.equal(C172S.landingGear.type, "fixed");
+  assert.equal(state.gearDown, true);
   assert.equal(state.gearContact, false);
+  assert.equal(state.bellyStrike, false);
 });
 
 test("C172S baseline uses traceable 172S reference values", () => {
