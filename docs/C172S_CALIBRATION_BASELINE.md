@@ -78,6 +78,6 @@ FlightSimTest is pilot-operated. No hidden control law, scripted maneuver, autom
 
 The pilot owns every aircraft command. The environment owns only environmental state such as wind, gusts, atmospheric density/temperature/pressure, visibility, precipitation, lighting and terrain/weather events. Environmental forces act on the aircraft physically; they do not issue pilot control commands.
 
-For the 2D longitudinal stage, the available pilot axes are throttle, elevator, flaps and wheel brakes, with landing-gear selection. This is explicitly a limited 2D subset. The 3D stage must add pilot-operated aileron, rudder, trim and all aircraft systems/controls required by the selected C172S equipment configuration. Keyboard, mouse, touch and gamepad are only input devices feeding the same pilot-command interface.
+For the 2D longitudinal stage, the available pilot axes are throttle, elevator, flaps and wheel brakes, with the fixed landing gear permanently extended (no retraction control). This is explicitly a limited 2D subset. The 3D stage must add pilot-operated aileron, rudder, trim and all aircraft systems/controls required by the selected C172S equipment configuration. Keyboard, mouse, touch and gamepad are only input devices feeding the same pilot-command interface.
 
 Automated test scenarios may supply deterministic pilot inputs through a test-only controller. That controller must not ship as an active in-game AI pilot or silently take control during normal play. No autopilot is implemented by default.
