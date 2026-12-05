@@ -31,7 +31,8 @@ export function stepFlightModel(previous, controls = {}, environment = {}, dt = 
   const elevator = clamp(controls.elevator ?? s.elevator, -1, 1);
   const flaps = clamp(controls.flaps ?? s.flaps, 0, 1);
   const brakes = clamp(controls.brakes ?? s.brakes ?? 0, 0, 1);
-  const gearDown = controls.gearDown ?? s.gearDown ?? true;
+  // The selected C172S has fixed tricycle landing gear; pilot commands cannot retract it.
+  const gearDown = C172S.landingGear.retractable ? (controls.gearDown ?? s.gearDown ?? true) : true;
   const windX = (environment.windX ?? 0) + (environment.gustX ?? 0);
   const windY = (environment.windY ?? 0) + (environment.gustY ?? 0);
   const density = environment.airDensity ?? C172S_SIMULATION_DEFAULTS.airDensityKgM3;
