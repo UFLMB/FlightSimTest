@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - native-rewrite-foundation
+      - FS_swissandoridnocopy
     paths:
       - "native2d/**"
       - ".github/workflows/native2d-ci.yml"
