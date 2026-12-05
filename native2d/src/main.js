@@ -127,5 +127,4 @@ setThrottle(0);
 setElevator(0);
 setFlaps(0);
 setBrakes(0);
-setGear(true);
 requestAnimationFrame(frame);
