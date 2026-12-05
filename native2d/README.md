@@ -32,7 +32,7 @@ npm run build
 - Progressive positive-AoA stall model with post-stall lift reduction, delayed stall severity and nose-down tendency.
 - Steady wind plus externally supplied gust components; air-relative telemetry is distinct from groundspeed.
 - Aerodynamic telemetry: angle of attack, airspeed, stall warning/severity, lift coefficient, lift, drag, thrust and load factor.
-- Derived flight-phase detection: ground, takeoff roll, climb, cruise, descent, approach, flare, rollout, stall and belly strike.
+- Derived flight-phase detection: ground, takeoff roll, climb, cruise, descent, approach, flare, rollout and stall. Retractable-aircraft belly-strike handling is not active for the fixed-gear C172S.
 - Canvas 2D renderer and basic pilot controls.
 
 This is an early development model, not a calibrated aircraft simulation or certified training device. The new stall curve and gust inputs are qualitative approximations, not validated C172 data. Stall onset/recovery, landing-gear dynamics, ground contact, engine/propeller performance and control response still require reference-data calibration and broader scenario validation.
