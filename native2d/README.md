@@ -26,8 +26,9 @@ npm run build
 - Fixed-step physics at 120 Hz.
 - Simplified C172-class lift, drag, thrust and pitch response.
 - Runway ground constraint, rolling resistance and controllable wheel braking.
-- Landing-gear state, visual wheel/strut cues, touchdown detection, sink-rate and impact-load telemetry.
-- Simplified gear-strut compression and gear-up belly-strike indication.
+- Fixed tricycle landing gear for the selected C172S, with visual wheel/strut cues.
+- Touchdown detection, sink-rate and impact-load telemetry, plus simplified gear-strut compression.
+- No landing-gear retraction control: the C172S gear is fixed.
 - Progressive positive-AoA stall model with post-stall lift reduction, delayed stall severity and nose-down tendency.
 - Steady wind plus externally supplied gust components; air-relative telemetry is distinct from groundspeed.
 - Aerodynamic telemetry: angle of attack, airspeed, stall warning/severity, lift coefficient, lift, drag, thrust and load factor.
